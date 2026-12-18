@@ -29,6 +29,8 @@ Running the API, tests, lint, type checks, image builds and database migrations:
 
 ## Branches and pull requests
 
+Step-by-step commands, from creating a branch to cleaning up after the merge: [docs/git-process.md](docs/git-process.md).
+
 - `main` changes only through a reviewed PR. Never commit or push to `main` directly. The local hooks refuse commits on `main`; GitHub branch protection enforces the rule for pushes.
 - One topic per PR, with small commits.
 - Branch names: `<type>/<topic>`, for example `feat/benchmark-tool`, `docs/adr-model-choice`, `chore/repo-hygiene`. Types: `feat`, `fix`, `docs`, `chore`, `ci`, `security`, `refactor`, `test`.
