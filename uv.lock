@@ -2,6 +2,12 @@ version = 1
 revision = 2
 requires-python = "==3.12.*"
 
+[manifest]
+members = [
+    "agentic-ai-assistant",
+    "assistant-api",
+]
+
 [[package]]
 name = "agentic-ai-assistant"
 version = "0.0.0"
@@ -9,6 +15,7 @@ source = { virtual = "." }
 
 [package.dev-dependencies]
 dev = [
+    { name = "assistant-api" },
     { name = "mypy" },
     { name = "pre-commit" },
     { name = "pytest" },
@@ -19,11 +26,17 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "assistant-api", editable = "apps/api" },
     { name = "mypy", specifier = ">=2.5.0" },
     { name = "pre-commit", specifier = ">=4.7.0" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.8" },
 ]
+
+[[package]]
+name = "assistant-api"
+version = "0.0.0"
+source = { editable = "apps/api" }
 
 [[package]]
 name = "ast-serialize"
