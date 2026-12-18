@@ -1,0 +1,33 @@
+# Root of the Python workspace (managed with uv).
+#
+# Why: one lock file (uv.lock) and one virtual environment (.venv) for every
+# Python part of the repository, so all machines and CI run the same versions.
+# What it holds: repository-wide developer tools only (git hooks, linters,
+# type checker, test runner). It is not a package and ships no code.
+# Must not: hold the assistant's runtime libraries. Those belong to the
+# workspace members (apps/api from PR 3 on), each with its own pyproject.toml.
+# See CONTRIBUTING.md for the commands.
+
+[project]
+name = "agentic-ai-assistant"
+version = "0.0.0"
+description = "Self-hosted, extensible AI assistant platform (workspace root, developer tools only)."
+readme = "README.md"
+authors = [
+    { name = "olivier-2018", email = "80416841+olivier-2018@users.noreply.github.com" }
+]
+# Python 3.12 only: the stack is pinned to 3.12 (see .python-version).
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.uv]
+# The root is a container for tools, not an installable package.
+package = false

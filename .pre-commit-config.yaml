@@ -1,0 +1,67 @@
+# Git hooks run by pre-commit before every commit.
+#
+# Why: catch secrets, private files and broken config files on the
+# contributor's machine, before they reach the history (history is hard to
+# clean, and a pushed secret must be treated as leaked).
+# Where it fits: first line of defence; CI repeats the scans (from PR 4).
+# Must not: be bypassed with `git commit --no-verify`.
+# Versions: each hook repository is pinned to an exact commit hash (with the
+# release tag as a comment), so a moved tag cannot change what runs here.
+# Update with `uv run pre-commit autoupdate --freeze`, in its own PR.
+# Setup and commands: CONTRIBUTING.md.
+
+minimum_pre_commit_version: "4.0.0"
+
+repos:
+  # Secret scanner. Runs on the staged changes only (fast), with matches
+  # redacted in its output so the scan itself does not print the secret.
+  # First use downloads a Go toolchain to build it; later runs use a cache.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # frozen: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  # Generic file checks from the pre-commit project.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      # Work happens on branches; main only changes through reviewed PRs.
+      - id: no-commit-to-branch
+        args: [--branch, main, --branch, master]
+      # Second secret check that does not depend on gitleaks' rules.
+      - id: detect-private-key
+      # Model files, datasets and dumps do not belong in git.
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        # Two trailing spaces are a line break in Markdown.
+        args: [--markdown-linebreak-ext=md]
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+  # Rules specific to this repository.
+  - repo: local
+    hooks:
+      # Environment files hold real settings and secrets. Only the example
+      # file, which holds safe defaults and empty secrets, may be committed.
+      # Covers .env, .env.<anything>, name.env and direnv's .envrc.
+      - id: forbid-env-files
+        name: refuse environment files (only .env.example is allowed)
+        language: fail
+        entry: "Environment files may hold secrets; commit .env.example only:"
+        files: '(^|/)(\.env($|\.)|\.envrc$|[^/]+\.env$)'
+        exclude: '(^|/)\.env\.example$'
+      # Local-only guidance, planning notes and assistant-tool settings are
+      # ignored by git, but `git add -f` would bypass that. They may describe
+      # server details and open weaknesses, which must never be published.
+      - id: forbid-local-only-files
+        name: refuse local-only files (CLAUDE.md, docs/planning/, tool settings)
+        language: fail
+        entry: "These files are local-only and must not be committed:"
+        files: '(^|/)(CLAUDE(\.local)?\.md$|\.claude/|\.refact/)|^docs/planning/'
