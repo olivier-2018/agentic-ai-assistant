@@ -1,0 +1,85 @@
+# Files git must never track.
+#
+# Why: keep secrets, local-only notes and generated files out of the history.
+# The pre-commit hooks (.pre-commit-config.yaml) refuse some of these again,
+# because `git add -f` bypasses this file.
+
+# --- Local-only guidance and planning (may hold server details) ---
+CLAUDE.md
+CLAUDE.local.md
+docs/planning/
+
+# --- Secrets: environment files, keys, certificates, credentials ---
+# Only .env.example (safe defaults, empty secrets) is tracked.
+.env
+.env.*
+!.env.example
+*.env
+.envrc
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+*.jks
+*.keystore
+*.kdbx
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+# Package-registry settings can hold access tokens.
+.npmrc
+.pypirc
+
+# --- Personal data: database dumps, backups, exported sessions ---
+# Recorded sessions contain conversations and client IP addresses.
+# Keep local exports and replays in local-data/ only.
+# A tracked SQL file (for example a setup script) must be re-included
+# explicitly with a `!path/to/file.sql` line, after review.
+*.sql
+*.sql.gz
+*.dump
+*.backup
+pgdata/
+qdrant_storage/
+local-data/
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# --- JavaScript / TypeScript ---
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+
+# --- Benchmark and evaluation outputs (may contain server measurements) ---
+evals/bench/results/
+evals/results/
+
+# --- Logs and local databases ---
+*.log
+*.sqlite
+*.sqlite3
+*.db
+
+# --- Editors, assistants and operating systems (local settings) ---
+.claude/
+.refact/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
