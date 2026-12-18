@@ -36,5 +36,3 @@ Do not mention real hostnames, addresses, network names or unfixed weaknesses.
 ## Assumptions
 
 <!-- Anything assumed rather than verified. -->
-
-<!-- If an AI assistant helped write this change, say so here. -->
