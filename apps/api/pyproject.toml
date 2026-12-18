@@ -1,0 +1,23 @@
+# The assistant API: a member of the uv workspace defined in the root pyproject.toml.
+#
+# Why: the API is the only Python application. Keeping it in its own package
+# (apps/api) separates its runtime libraries from the repository-wide developer
+# tools at the root, and leaves room for other members later.
+# Must not: list developer tools (they live in the root dev group) or pin
+# versions loosely without the lock file (uv.lock at the root holds exact versions).
+# Linters, type checker and tests are configured once, at the root.
+# See CONTRIBUTING.md for commands and docs/architecture.md for where it fits.
+
+[project]
+name = "assistant-api"
+version = "0.0.0"
+description = "Assistant API: chat and admin endpoints, orchestration, recording and limits."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# Runtime libraries arrive with the features that need them (FastAPI with the
+# contract, LangGraph with the runtime core), each justified in its own PR.
+dependencies = []
+
+[build-system]
+requires = ["uv_build==0.8.3"]
+build-backend = "uv_build"

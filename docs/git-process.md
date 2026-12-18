@@ -16,7 +16,6 @@ The steps every change follows in this repository, with the exact commands. The 
 ## Who does what
 
 - **The maintainer** runs every git command that changes something (branch, add, commit, push, merge) and opens and merges every PR.
-- **An AI assistant** may write files, run checks and reviews, and propose branch names, commit splits, commit messages and PR descriptions. It runs only read-only git commands (`status`, `diff`, `log`).
 - One PR is finished, merged and cleaned up before the next one starts.
 
 ## The cycle, step by step
@@ -74,8 +73,6 @@ Naming files keeps accidental files out of the history. Group files that belong 
 
 Why the change is made and anything a reviewer should know.
 Wrap lines at about 72 characters.
-
-Co-Authored-By: <name> <email>     (when someone else, or an AI assistant, co-wrote it)
 ```
 
 The git hooks run at this point. If one refuses the commit, fix the cause, stage again and commit again ([what each hook means](pre-commit.md#the-hooks-and-what-to-do-when-one-fails)). Never use `--no-verify`.
@@ -93,7 +90,7 @@ Never push to `main`, and never use `--force` on a branch someone else uses. If 
 
 ### 7. Open the pull request
 
-On GitHub, open a PR from the branch into `main`. The [template](../.github/pull_request_template.md) asks for every required section: Why, What, How to review, Risks, Security impact, Tests, Annexes used, Assumptions. Write "None" rather than deleting a section, and say when an AI assistant helped.
+On GitHub, open a PR from the branch into `main`. The [template](../.github/pull_request_template.md) asks for every required section: Why, What, How to review, Risks, Security impact, Tests, Annexes used, Assumptions. Write "None" rather than deleting a section.
 
 The PR text follows the same rule as tracked files: no real hostnames, addresses, network names or descriptions of unfixed weaknesses.
 

@@ -1,6 +1,6 @@
 # Contributing
 
-How changes are made and reviewed in this repository. These rules apply to every pull request (PR), whoever or whatever wrote the change.
+How changes are made and reviewed in this repository. These rules apply to every pull request (PR), whoever wrote the change.
 
 ## Setup
 
@@ -24,8 +24,12 @@ This table is updated in the same PR that adds or changes a command.
 | Turn on git hooks | `uv run pre-commit install` |
 | Run all hooks on all tracked files | `uv run pre-commit run --all-files` |
 | Update hook versions (own PR) | `uv run pre-commit autoupdate --freeze` |
+| Lint (style, bugs, security, docstrings) | `uv run ruff check` |
+| Format code | `uv run ruff format` (check only: `uv run ruff format --check`) |
+| Type-check (strict) | `uv run mypy` |
+| Run tests | `uv run pytest` |
 
-Running the API, tests, lint, type checks, image builds and database migrations: added as each part is created.
+All Python commands run from the repository root; the settings for ruff, mypy and pytest are in the root `pyproject.toml`. Running the API, image builds and database migrations: added as each part is created.
 
 ## Branches and pull requests
 
@@ -34,7 +38,7 @@ Step-by-step commands, from creating a branch to cleaning up after the merge: [d
 - `main` changes only through a reviewed PR. Never commit or push to `main` directly. The local hooks refuse commits on `main`; GitHub branch protection enforces the rule for pushes.
 - One topic per PR, with small commits.
 - Branch names: `<type>/<topic>`, for example `feat/benchmark-tool`, `docs/adr-model-choice`, `chore/repo-hygiene`. Types: `feat`, `fix`, `docs`, `chore`, `ci`, `security`, `refactor`, `test`.
-- Fill in every section of the PR template: Why, What, How to review, Risks, Security impact, Tests, Annexes used, Assumptions. Say so when an AI assistant helped.
+- Fill in every section of the PR template: Why, What, How to review, Risks, Security impact, Tests, Annexes used, Assumptions.
 - Never bypass the hooks (`--no-verify`) or weaken a CI check to make a PR pass.
 - Every PR gets a security review before merge.
 

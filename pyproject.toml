@@ -2,10 +2,11 @@
 #
 # Why: one lock file (uv.lock) and one virtual environment (.venv) for every
 # Python part of the repository, so all machines and CI run the same versions.
-# What it holds: repository-wide developer tools only (git hooks, linters,
-# type checker, test runner). It is not a package and ships no code.
+# What it holds: the list of workspace members, the repository-wide developer
+# tools (git hooks, linter, type checker, test runner) and their settings.
+# It is not a package and ships no code.
 # Must not: hold the assistant's runtime libraries. Those belong to the
-# workspace members (apps/api from PR 3 on), each with its own pyproject.toml.
+# workspace members (apps/api), each with its own pyproject.toml.
 # See CONTRIBUTING.md for the commands.
 
 [project]
@@ -22,6 +23,9 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    # The workspace member, installed in editable mode so tests and the type
+    # checker see the current source.
+    "assistant-api",
     "mypy>=2.5.0",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
@@ -31,3 +35,57 @@ dev = [
 [tool.uv]
 # The root is a container for tools, not an installable package.
 package = false
+
+[tool.uv.workspace]
+members = ["apps/api"]
+
+[tool.uv.sources]
+assistant-api = { workspace = true }
+
+# --- ruff: style, bugs, security and docstring rules ------------------------
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["apps/api/src", "apps/api/tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle: basic style errors
+    "F",        # pyflakes: unused names, undefined names
+    "I",        # isort: import order
+    "B",        # bugbear: likely bugs
+    "UP",       # pyupgrade: modern syntax for Python 3.12
+    "S",        # bandit: security checks (shell, eval, weak crypto, binding to all interfaces...)
+    "D",        # pydocstyle: docstrings (the documentation standard in CONTRIBUTING.md)
+    "N",        # pep8-naming
+    "SIM",      # simplifications
+    "C4",       # comprehensions
+    "PT",       # pytest style
+    "RUF",      # ruff-specific checks
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use plain assert (S101). Test names describe the behaviour, so a
+# docstring per test function is optional (D103); each test module still needs
+# its header docstring (D100).
+"apps/api/tests/**" = ["S101", "D103"]
+
+# --- mypy: strict type checking ---------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["apps/api/src", "apps/api/tests"]
+mypy_path = ["apps/api/src"]
+warn_unreachable = true
+
+# --- pytest -----------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["apps/api/tests"]
+# --strict-markers / --strict-config: typos in markers or settings fail
+# instead of being silently ignored. importlib mode avoids test-module name
+# clashes between future test folders.
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+xfail_strict = true
