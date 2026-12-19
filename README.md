@@ -14,6 +14,7 @@ Early setup (milestone M0). Nothing runs yet: the repository currently holds its
 - [Decisions (ADRs)](docs/adr/): why things are the way they are, starting with [ADR 0001](docs/adr/0001-foundational-decisions.md)
 - [Contract outline](docs/contract.md): the API clients use
 - [Concepts](docs/concepts.md): glossary of the terms used
+- [Security](docs/security.md): every security measure, CI check and review, in one place
 
 ## Contributing
 

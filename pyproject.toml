@@ -27,6 +27,7 @@ dev = [
     # checker see the current source.
     "assistant-api",
     "mypy>=2.5.0",
+    "pip-audit>=2.10.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
@@ -35,6 +36,12 @@ dev = [
 [tool.uv]
 # The root is a container for tools, not an installable package.
 package = false
+# Every machine, CI and Dependabot use a uv 0.14.x: any other version fails
+# with a clear message. The same range is required for uv_build in
+# apps/api/pyproject.toml, so uv builds the package with its built-in backend
+# and downloads nothing. A range rather than one exact version, so Dependabot's
+# own uv can still update the lock file. Move both ranges together.
+required-version = ">=0.14.0,<0.15"
 
 [tool.uv.workspace]
 members = ["apps/api"]

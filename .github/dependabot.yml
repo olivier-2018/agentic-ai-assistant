@@ -1,0 +1,36 @@
+# Dependabot: proposes dependency updates as pull requests.
+#
+# Why: pinned versions must still be updated, or known flaws accumulate.
+# Each proposal is an ordinary PR, so CI and review apply to it.
+# Cooldown: a new release is proposed only after it has been public for a week,
+# which leaves time for a compromised or broken release to be noticed and pulled.
+# Not covered (updated by hand, in their own PR): the uv version (pyproject.toml
+# `required-version`, the uv_build pin, and UV_VERSION in the CI workflow, all
+# together), the gitleaks version and checksum, the scanner image digests in
+# the CI workflow, and the pre-commit hook pins (`pre-commit autoupdate --freeze`).
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    # uv_build must move together with the uv version range in pyproject.toml
+    # and UV_VERSION in the CI workflow: updated by hand.
+    ignore:
+      - dependency-name: uv_build
+    groups:
+      python-dev-tools:
+        dependency-type: development
