@@ -1,0 +1,177 @@
+# Continuous integration: the same checks for every pull request.
+#
+# Why: the checks run on GitHub for every change, whoever made it and whether
+# or not their local git hooks are installed.
+# What: lint, format, type and test checks; git-hook file checks; secret scan
+# of the full history; scans of dependencies, source code and repository files.
+# Must not: deploy anything, use secrets, or run untrusted pull-request code
+# with write access. The repository is public, so:
+#   - it runs on `pull_request` (never `pull_request_target`), which gives a
+#     fork's code only a read-only token and no secrets;
+#   - the token can only read the repository (`permissions` below);
+#   - every third-party action and image is pinned by commit hash or digest,
+#     and every downloaded binary is checked against a recorded checksum.
+# Updates: Dependabot proposes action updates (.github/dependabot.yml); the uv
+# version, gitleaks and the two scanner images are updated by hand, in their
+# own PR. Commands: CONTRIBUTING.md.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Weekly run, so vulnerabilities published while the repository is quiet are
+  # still reported (Mondays 05:00 UTC).
+  schedule:
+    - cron: "0 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A newer push to the same PR replaces its older run; runs on main always
+  # finish, so every merged state is fully checked.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Must be within `required-version` in pyproject.toml.
+  UV_VERSION: "0.14.0"
+  # Published next to the release asset uv-x86_64-unknown-linux-gnu.tar.gz;
+  # setup-uv refuses a download that does not match. Update with UV_VERSION.
+  UV_SHA256: "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+
+jobs:
+  python:
+    name: Lint, format, types, tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          checksum: ${{ env.UV_SHA256 }}
+          # No shared cache: on a public repository a cache written by one run
+          # could influence another; the install is fast enough without it.
+          enable-cache: false
+      # --locked: fail if uv.lock does not match pyproject.toml, instead of
+      # silently rewriting it.
+      - run: uv sync --locked
+      - run: uv run --locked ruff check
+      - run: uv run --locked ruff format --check
+      - run: uv run --locked mypy
+      - run: uv run --locked pytest
+
+  hooks:
+    name: File checks (pre-commit hooks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          checksum: ${{ env.UV_SHA256 }}
+          enable-cache: false
+      - run: uv sync --locked
+      # gitleaks runs in its own job over the full history (below).
+      # no-commit-to-branch is for local commits; CI also runs after merges
+      # to main, where it would always fail.
+      - run: uv run --locked pre-commit run --all-files --show-diff-on-failure
+        env:
+          SKIP: gitleaks,no-commit-to-branch
+
+  secrets:
+    name: Secret scan (full history)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      # From the release's checksums file, recorded when the version was chosen.
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the whole history, not just the last commit
+      - name: Download gitleaks and verify its checksum
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan every commit for secrets
+        # --redact: matches are hidden in the log, so the scan cannot leak them.
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --exit-code 1 .'
+
+  dependencies:
+    name: Dependency audit (pip-audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          checksum: ${{ env.UV_SHA256 }}
+          enable-cache: false
+      - run: uv sync --locked
+      # Audit exactly the locked versions (with their hashes), not whatever
+      # happens to be installed.
+      - name: Audit locked dependencies for known vulnerabilities
+        run: |
+          set -euo pipefail
+          uv export --locked --no-emit-project --no-emit-workspace \
+            --format requirements.txt -q > "$RUNNER_TEMP/requirements.txt"
+          uv run --locked pip-audit -r "$RUNNER_TEMP/requirements.txt" \
+            --require-hashes --disable-pip --strict --progress-spinner off
+
+  sast:
+    name: Source code scan (semgrep)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Rules come from the public semgrep registry. --metrics=off: no usage
+      # data is sent. The repository is mounted read-only. Running as the
+      # runner's own user avoids git's "dubious ownership" refusal on /src;
+      # HOME points to a writable place for semgrep's own files.
+      - name: Scan source code and workflows for risky patterns
+        run: >-
+          docker run --rm
+          --user "$(id -u):$(id -g)" -e HOME=/tmp
+          -v "${GITHUB_WORKSPACE}:/src:ro" -w /src
+          semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
+          semgrep scan --metrics=off --error
+          --config p/python --config p/security-audit --config p/github-actions
+          --exclude .venv
+
+  files:
+    name: Files and settings scan (trivy)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Vulnerable dependencies, risky configuration (for example Dockerfiles
+      # from M1) and secrets in the files; fails on high or critical findings.
+      - name: Scan repository files
+        run: >-
+          docker run --rm
+          -v "${GITHUB_WORKSPACE}:/src:ro" -w /src
+          ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          fs --scanners vuln,misconfig,secret
+          --severity HIGH,CRITICAL --exit-code 1 --no-progress /src
