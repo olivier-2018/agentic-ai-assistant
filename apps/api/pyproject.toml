@@ -19,5 +19,8 @@ requires-python = ">=3.12,<3.13"
 dependencies = []
 
 [build-system]
-requires = ["uv_build==0.8.3"]
+# The same range as `required-version` in the root pyproject.toml, so uv uses
+# its built-in backend and never downloads one. Move both together, in their
+# own PR (Dependabot is told to leave this one alone).
+requires = ["uv_build>=0.14.0,<0.15"]
 build-backend = "uv_build"
