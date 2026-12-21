@@ -6,6 +6,7 @@ requires-python = "==3.12.*"
 members = [
     "agentic-ai-assistant",
     "assistant-api",
+    "llm-bench",
 ]
 
 [[package]]
@@ -16,6 +17,7 @@ source = { virtual = "." }
 [package.dev-dependencies]
 dev = [
     { name = "assistant-api" },
+    { name = "llm-bench" },
     { name = "mypy" },
     { name = "pip-audit" },
     { name = "pre-commit" },
@@ -28,6 +30,7 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "assistant-api", editable = "apps/api" },
+    { name = "llm-bench", editable = "evals/bench" },
     { name = "mypy", specifier = ">=2.5.0" },
     { name = "pip-audit", specifier = ">=2.10.1" },
     { name = "pre-commit", specifier = ">=4.7.0" },
@@ -286,6 +289,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/40/71/d89bb0e71b1415453
 wheels = [
     { url = "https://files.pythonhosted.org/packages/af/40/791891d4c0c4dab4c5e187c17261cedc26285fd41541577f900470a45a4d/license_expression-30.4.4-py3-none-any.whl", hash = "sha256:421788fdcadb41f049d2dc934ce666626265aeccefddd25e162a26f23bcbf8a4", size = 120615, upload-time = "2025-07-22T11:13:31.217Z" },
 ]
+
+[[package]]
+name = "llm-bench"
+version = "0.0.0"
+source = { editable = "evals/bench" }
 
 [[package]]
 name = "markdown-it-py"

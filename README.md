@@ -6,6 +6,12 @@ A self-hosted, extensible AI assistant platform. It runs small language models o
 
 Early setup (milestone M0). Nothing runs yet: the repository currently holds its rules, tooling and decisions. Features arrive milestone by milestone.
 
+## Configuration
+
+All settings and their default values are in [`.env.example`](.env.example), grouped by section (model server, latency targets, assistant API, secrets, benchmark tool). The code has no built-in defaults: a missing setting stops the program with a message naming it.
+
+Copy the file to `.env` (never committed), adjust the values for your machine, and run tools with `uv run --env-file .env …`. Secrets stay empty in `.env.example`; set them only in `.env` or the server's environment.
+
 ## Documentation
 
 - [Vision](docs/vision.md): what the platform is for, and what it is not

@@ -1,0 +1,25 @@
+# The benchmark tool: a member of the uv workspace defined in the root pyproject.toml.
+#
+# Why: the model is chosen by measurement (docs/runbooks/benchmark.md). The tool
+# measures speed through the same OpenAI-compatible streaming API the assistant
+# will use.
+# Must not: depend on anything outside the Python standard library, so it runs
+# on the server with a plain Python 3.12 and nothing installed.
+# Linters, type checker and tests are configured once, at the root.
+
+[project]
+name = "llm-bench"
+version = "0.0.0"
+description = "Measures time to first token, writing speed and pauses of an OpenAI-compatible model server."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[project.scripts]
+llm-bench = "llm_bench.cli:main"
+
+[build-system]
+# The same range as `required-version` in the root pyproject.toml, so uv uses
+# its built-in backend and never downloads one.
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"

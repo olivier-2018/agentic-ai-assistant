@@ -29,6 +29,7 @@ This table is updated in the same PR that adds or changes a command.
 | Type-check (strict) | `uv run mypy` |
 | Run tests | `uv run pytest` |
 | Audit dependencies for known vulnerabilities | See [docs/security.md](docs/security.md#31-dependency-audit-pip-audit) |
+| Benchmark a model (settings in `.env`) | `uv run --env-file .env python -m llm_bench`; see [docs/runbooks/benchmark.md](docs/runbooks/benchmark.md) |
 
 All Python commands run from the repository root; the settings for ruff, mypy and pytest are in the root `pyproject.toml`. The repository requires **uv 0.14.x** (`required-version` in `pyproject.toml`); any other version stops with a clear message. Running the API, image builds and database migrations: added as each part is created.
 
