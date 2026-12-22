@@ -2,22 +2,22 @@
 
 Milestones are thin vertical slices: each one works end to end and is deployed internally on the server before anything is made public. **Every milestone ends with a security verification** (see [CONTRIBUTING.md](../CONTRIBUTING.md#security-rules)); it is not done until that passes.
 
-Last updated: 2026-12-18.
+Last updated: 2026-12-22.
 
 ## Milestones
 
 | Milestone | What you get at the end | Status |
 | --- | --- | --- |
-| **M0a** | Repository setup, documentation, CI, benchmark tool, golden-set draft, contract v0, assistant settings file, visual-builder evaluation, security verification | **In progress** |
-| **M0b** | Models measured on the production server; model chosen (ADR 0005) | Waiting for server access |
+| **M0a** | Repository setup, documentation, CI, benchmark tool, evaluation strategy and first evaluation packs, contract v0, assistant settings file, visual-builder evaluation, security verification | **In progress** |
+| **M0b** | Models measured on the production server, for speed and answer quality; model chosen (ADR 0006) | Waiting for server access |
 | M1 | Runtime core: FastAPI + LangGraph, assistant defined in YAML, streamed answers, session recording to PostgreSQL, run modes and visitor limits, fake-model tests, container image | Planned |
-| M2 | Portfolio integration: widget, backend proxy, feature flag; the new assistant replaces the old chat | Planned |
-| M3 | Answers from documents (RAG): ingestion, Qdrant, thresholds, golden-set evaluation | Planned |
+| M2 | Answers from documents (RAG): ingestion, retrieval evaluation, embedding benchmark, score thresholds, Qdrant, and a repeatable process to customize an assistant's documents | Planned |
+| M3 | Portfolio integration: widget, backend proxy, feature flag; the new assistant, answering from the portfolio's documents, replaces the old chat | Planned |
 | M4 | Admin API and UI, first version: login, assistants and versions, playground, sessions and traces, access and limits panel | Planned |
 | M5 | Guardrails and evaluations in the admin UI, optional trace viewer, model profiles | Planned |
 | M6 | Hardening: load test, backups, runbooks, a second assistant, optional OpenAI-compatible interface | Planned |
 
-M1 can be built against a fake model before M0b, but is not ready to deploy until the model is chosen.
+M1 can be built against a fake model before M0b, but is not ready to deploy until the model is chosen. RAG (M2) comes before the portfolio integration (M3) because the portfolio's facts change over time, and RAG is how those changes reach the assistant without code changes ([ADR 0002, section 11](adr/0002-evaluation-strategy.md#11-milestone-order-rag-before-portfolio-integration)).
 
 ## M0a progress
 
@@ -27,13 +27,16 @@ M1 can be built against a fake model before M0b, but is not ready to deploy unti
 | 2 | Documentation and ADR 0001 | Merged |
 | 3 | Empty applications | Merged |
 | 4 | Automatic checks on GitHub (CI) | Merged |
-| 5 | Benchmark tool | In review |
-| 6 | Golden-set draft | Planned |
-| 7 | Contract v0 (ADR 0002) | Planned |
-| 8 | Assistant settings file (ADR 0003) | Planned |
-| 9 | Visual builders evaluated (ADR 0004) | Planned |
-| 10 | Security verification of M0a | Planned |
-| 11 | Model choice (ADR 0005, M0b) | Waiting for server access |
+| 5 | Benchmark tool and test structure | Merged |
+| 6 | Evaluation strategy (ADR 0002) | In review |
+| 7 | Benchmark: thinking switched off by default | Planned |
+| 8 | Evaluation packs: format, level-0 smoke pack, review and approval tool | Planned |
+| 9 | Contract v0 (ADR 0003) | Planned |
+| 10 | Assistant settings file (ADR 0004) | Planned |
+| 11 | Visual builders evaluated (ADR 0005) | Planned |
+| 12 | Minimal answer-quality runner and a level-1 public sample (needed for M0b) | Planned |
+| 13 | Security verification of M0a | Planned |
+| 14 | Model choice (ADR 0006, M0b) | Waiting for server access |
 
 ## Before anything is public
 
