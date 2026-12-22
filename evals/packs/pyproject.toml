@@ -1,0 +1,26 @@
+# Evaluation packs: a member of the uv workspace defined in the root pyproject.toml.
+#
+# Why: answer quality and retrieval are measured on evaluation packs, and no
+# pack may reach a model before a person has reviewed and approved it
+# (docs/adr/0002-evaluation-strategy.md, sections 2, 3 and 5). This package
+# holds the pack format, its validation, and the review and approval tool.
+# Must not: depend on anything outside the Python standard library, or call any
+# model or network service.
+# Linters, type checker and tests are configured once, at the root.
+
+[project]
+name = "eval-packs"
+version = "0.0.0"
+description = "Evaluation packs: format, validation, and the review and approval tool."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[project.scripts]
+eval-packs = "eval_packs.cli:main"
+
+[build-system]
+# The same range as `required-version` in the root pyproject.toml, so uv uses
+# its built-in backend and never downloads one.
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"

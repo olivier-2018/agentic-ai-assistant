@@ -6,6 +6,7 @@ requires-python = "==3.12.*"
 members = [
     "agentic-ai-assistant",
     "assistant-api",
+    "eval-packs",
     "llm-bench",
 ]
 
@@ -17,6 +18,7 @@ source = { virtual = "." }
 [package.dev-dependencies]
 dev = [
     { name = "assistant-api" },
+    { name = "eval-packs" },
     { name = "llm-bench" },
     { name = "mypy" },
     { name = "pip-audit" },
@@ -31,6 +33,7 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "assistant-api", editable = "apps/api" },
+    { name = "eval-packs", editable = "evals/packs" },
     { name = "llm-bench", editable = "evals/bench" },
     { name = "mypy", specifier = ">=2.5.0" },
     { name = "pip-audit", specifier = ">=2.10.1" },
@@ -241,6 +244,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/45/30/f92307340139a1313
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1d/d5/c1a09b870fda9602ec8fd697dbf9db64c326221326739df18e40dc3c8e25/distlib-0.4.5-py2.py3-none-any.whl", hash = "sha256:5ecb9de421959c555a9c322614685c4584c5875030047663ae54042ffca80a61", size = 474094, upload-time = "2026-12-10T09:04:46.775Z" },
 ]
+
+[[package]]
+name = "eval-packs"
+version = "0.0.0"
+source = { editable = "evals/packs" }
 
 [[package]]
 name = "filelock"

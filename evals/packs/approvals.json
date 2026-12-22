@@ -1,0 +1,12 @@
+{
+  "approvals": [
+    {
+      "pack": "smoke",
+      "version": "1",
+      "fingerprint": "e3c6b62370981447693b82f55ba0412b400fa6f6a787e6f0ea3038ddcac0e002",
+      "approved_at": "2026-12-22T18:40:45Z",
+      "note": "",
+      "usage": null
+    }
+  ]
+}
