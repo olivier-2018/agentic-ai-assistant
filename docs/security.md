@@ -140,4 +140,4 @@ Each milestone ends with a security verification: automated scans, a manual revi
 
 A summary of each review is added below: date, code version, scope, tools, number of findings by severity, what was fixed, and accepted risks. Attack details of open findings are never published here.
 
-*No review completed yet. The first is the M0a review (M0 PR 10).*
+*No review completed yet. The first is the M0a review (M0 PR 13).*

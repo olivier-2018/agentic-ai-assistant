@@ -12,6 +12,19 @@ All settings and their default values are in [`.env.example`](.env.example), gro
 
 Copy the file to `.env` (never committed), adjust the values for your machine, and run tools with `uv run --env-file .env …`. Secrets stay empty in `.env.example`; set them only in `.env` or the server's environment.
 
+## External services and models
+
+What this repository needs but does not run itself, and what it runs in its own containers. This list is updated in the same PR that adds a dependency.
+
+| Service or model | Used for | Provided by | Needed from | How it is reached |
+| --- | --- | --- | --- | --- |
+| **Ollama** (model server) | Running the chat and embedding models | A container run separately, on your computer and on the server | Now (benchmark) | `LLM_BASE_URL` in `.env` (OpenAI-compatible API) |
+| Chat model | Writing answers | Pulled into Ollama by you; chosen by measurement (M0b). Candidates and settings: [deploy/ollama](deploy/ollama/README.md) | Now (benchmark) | Named in the settings (`BENCH_MODEL` today) |
+| Embedding model | Turning text into numbers for document search | Pulled into Ollama by you; chosen by measurement (M2). First candidate: `nomic-embed-text` | M2 (RAG) | Through Ollama, like the chat model |
+| **Qdrant** (vector database) | Searching document passages | Deployed from a separate repository | M2, when the production search path is evaluated | A URL and an API key in `.env` *(added in M2)*; the client library version must match the server |
+| **PostgreSQL** | Session records, settings, audit log | **This repository**, in its own container on a private network ([ADR 0001, section 10](docs/adr/0001-foundational-decisions.md#10-storage)) | M1 | Settings added in M1 |
+| **Claude Code** with the owner's subscription | Generating and judging evaluation data only | Your computer, by hand; never CI, never the server | Generating level-2 evaluation packs, and optional judging ([ADR 0002](docs/adr/0002-evaluation-strategy.md)) | Your own Claude Code login; no API key |
+
 ## Tests and checks
 
 This section is the entry point for every kind of test; each links to its detailed description. Kinds marked *(planned)* arrive with the milestone named; this section grows with them.
@@ -25,13 +38,14 @@ This section is the entry point for every kind of test; each links to its detail
 | Unit tests | Each part alone, with a **fake model** (no real model, no network) | Your computer, CI | Before each push; every PR | Per part: [benchmark tool](evals/README.md#where-and-when-each-part-runs); API *(M1)* |
 | Contract tests *(planned, M0a/M1)* | The API matches its published contract (OpenAPI) | Your computer, CI | Every PR | `apps/api` *(M1)* |
 | Integration tests *(planned, M1)* | The API with its database and vector store, fake model | Your computer (Docker), CI | Every PR | `apps/api` *(M1)* |
-| Frontend tests *(planned, M2/M4)* | Chat widget and admin UI | Your computer, CI | Every PR | `packages/widget`, `apps/admin` |
+| Frontend tests *(planned, M3/M4)* | Chat widget and admin UI | Your computer, CI | Every PR | `packages/widget`, `apps/admin` |
 | Security scans | Secrets in the history, vulnerable dependencies, risky code and configuration | CI, and locally on demand | Every PR, every merge, weekly | [CI process](docs/ci-process.md) |
 | Benchmark | A **real model's** speed at several prompt lengths and loads | Your computer, the server | By hand, when choosing or changing a model | [evals](evals/README.md) |
-| Golden-set evaluation *(planned, PR 6 / M3)* | A **real model's** answer quality on fixed questions | Your computer, the server | By hand, before publishing a model, prompt or document change | [evals](evals/README.md) |
+| Answer-quality evaluation *(planned, M0a/M0b)* | A **real model's** answers on an evaluation pack: correct, grounded in the passages, "I don't know" when they lack the answer, safe | Your computer, the server | By hand, before choosing a model or publishing a model, prompt or document change | [evals](evals/README.md), [ADR 0002](docs/adr/0002-evaluation-strategy.md) |
+| Retrieval evaluation and embedding benchmark *(planned, M2)* | Whether the search finds the right passages; an embedding model's speed and quality | Your computer, the server | By hand, when tuning an assistant's documents or choosing an embedding model | [evals](evals/README.md), [ADR 0002](docs/adr/0002-evaluation-strategy.md) |
 | Load test *(planned, M6)* | Two or three simultaneous visitors on the server | The server (staging) | By hand, before a release | Runbook *(M6)* |
 
-**Never in CI:** anything that needs a real model (benchmark, golden set, load test). CI has no model, and timings measured on CI machines say nothing about the server.
+**Never in CI:** anything that needs a real model or Claude (benchmark, answer-quality and retrieval evaluations, load test). CI has no model, and timings measured on CI machines say nothing about the server. Evaluation data is reviewed by a person before any model sees it ([ADR 0002, section 5](docs/adr/0002-evaluation-strategy.md#5-human-vetting-gate)).
 
 ### Rules for tests
 
@@ -81,7 +95,7 @@ It installs the locked versions, then runs lint, format check, strict types, the
 - [Concepts](docs/concepts.md): glossary of the terms used
 - [Security](docs/security.md): every security measure, CI check and review, in one place
 - [CI process](docs/ci-process.md): what CI runs, how to run each check locally, and how to fix a failure
-- [Evaluations](evals/README.md): measuring models with a real model server: the benchmark (and, planned, the golden set)
+- [Evaluations](evals/README.md): measuring models with a real model server: the benchmark now; answer-quality and retrieval evaluations planned ([ADR 0002](docs/adr/0002-evaluation-strategy.md))
 
 ## Contributing
 

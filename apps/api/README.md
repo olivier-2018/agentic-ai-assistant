@@ -2,7 +2,7 @@
 
 Python 3.12 application: the chat API (answers streamed as Server-Sent Events), the private admin API, the LangGraph orchestration of each assistant, session recording to PostgreSQL, visitor limits and guardrails. See [docs/architecture.md](../../docs/architecture.md).
 
-**Status:** empty package (`assistant_api`) with one test. Features arrive from milestone M0 PR 7 (contract) and M1 (runtime core).
+**Status:** empty package (`assistant_api`) with one test. Features arrive from milestone M0 PR 9 (contract) and M1 (runtime core).
 
 ## Layout
 

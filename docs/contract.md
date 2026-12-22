@@ -1,12 +1,12 @@
 # API contract (outline, version 0)
 
-The interface between the assistant and its clients (the portfolio backend, the chat widget, the admin UI). This page is an **outline** in plain language. From milestone M0 PR 7, the generated `packages/contract/openapi.json` becomes the **source of truth**, and tests fail if the code and that file differ.
+The interface between the assistant and its clients (the portfolio backend, the chat widget, the admin UI). This page is an **outline** in plain language. From milestone M0 PR 9 (contract v0, ADR 0003), the generated `packages/contract/openapi.json` becomes the **source of truth**, and tests fail if the code and that file differ.
 
 Decision record: [ADR 0001](adr/0001-foundational-decisions.md), section 14. The detailed contract will get its own ADR.
 
 ## Versioning
 
-- **Version 0** is what milestone M1 builds against. It may still change until the portfolio adopts it (milestone M2).
+- **Version 0** is what milestone M1 builds against. It may still change until the portfolio adopts it (milestone M3).
 - After that, paths under `/v1` only get **additions**. A breaking change needs `/v2` and an ADR.
 - Change order across repositories: assistant first (backward-compatible), deploy, client adopts, old path removed.
 

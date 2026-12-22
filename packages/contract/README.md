@@ -6,7 +6,7 @@ The machine-readable description of the assistant's API, shared with every clien
 - Generated TypeScript types, for the widget, the admin UI and the portfolio.
 - `assistant.schema.json`: the JSON Schema of an assistant's settings file.
 
-**Status:** placeholder. `openapi.json` arrives in milestone M0 PR 7 (contract v0, ADR 0002); `assistant.schema.json` in PR 8 (ADR 0003).
+**Status:** placeholder. `openapi.json` arrives in milestone M0 PR 9 (contract v0, ADR 0003); `assistant.schema.json` in PR 10 (ADR 0004).
 
 ## Rules
 
