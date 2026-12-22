@@ -1,6 +1,6 @@
 # Security
 
-Every security measure of this repository in one place: what it protects against, where it is configured, and how to run it locally. Design rules for the assistant itself (authentication, limits, personal data, safe display of output) are in [ADR 0001, section 17](adr/0001-foundational-decisions.md#17-security-and-privacy-baseline). New security measures and each milestone's security review summary are added to this file.
+Every security measure of this repository in one place: what it protects against and where it is configured. How to run the CI checks locally and fix a failure: [ci-process.md](ci-process.md). Design rules for the assistant itself (authentication, limits, personal data, safe display of output) are in [ADR 0001, section 17](adr/0001-foundational-decisions.md#17-security-and-privacy-baseline). New security measures and each milestone's security review summary are added to this file.
 
 ## Contents
 
@@ -42,7 +42,7 @@ Every security measure of this repository in one place: what it protects against
 
 ## 3. CI checks
 
-Every pull request and every merge to `main` runs [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), and so does a weekly scheduled run, which reports vulnerabilities published while the repository is quiet. All jobs must pass.
+Every pull request and every merge to `main` runs [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), and so does a weekly scheduled run, which reports vulnerabilities published while the repository is quiet. All jobs must pass. This section says *why* each check exists; how to run each one locally and what to do when one fails: [ci-process.md](ci-process.md).
 
 | Job | Tool | What it checks | Fails when |
 | --- | --- | --- | --- |
@@ -59,14 +59,7 @@ Every pull request and every merge to `main` runs [`.github/workflows/ci.yml`](.
 - **How it runs:** the exact versions in `uv.lock` are exported with their hashes, and pip-audit checks that list, not whatever happens to be installed. `--strict` turns any audit problem into a failure.
 - **What it sends:** package names and versions, to public vulnerability services. Nothing from the code.
 - **When it fails:** update the affected package (`uv lock --upgrade-package <name>`) in its own PR. If no fixed version exists yet, record the risk and the reason in the PR. Never silence the check.
-- **Locally:**
-
-  ```sh
-  req=$(mktemp)
-  uv export --locked --no-emit-project --no-emit-workspace --format requirements.txt -q > "$req"
-  uv run pip-audit -r "$req" --require-hashes --disable-pip --strict
-  rm "$req"
-  ```
+- **Locally:** [ci-process.md, section 3.4](ci-process.md#34-dependency-audit-dependencies).
 
 ### 3.2 Source-code scan (semgrep)
 
@@ -75,25 +68,25 @@ Every pull request and every merge to `main` runs [`.github/workflows/ci.yml`](.
   - The official container image, pinned by digest, with the repository mounted **read-only**.
   - Rule sets from the public semgrep registry: `p/python`, `p/security-audit`, and `p/github-actions` (which catches, for example, untrusted text injected into workflow commands).
   - `--metrics=off`: no usage data is sent. `--error`: any finding fails the job.
-- **When it fails:** fix the code. For a false positive, add `# nosemgrep: <rule-id>` on that line with the reason, and explain it in the PR. The reviewer must agree.
-- **Locally** (needs Docker; take the image and digest from the workflow file):
+- **When it fails:** fix the code. For a false positive, add `# nosemgrep: <rule-id>` on that line (or the line above it) with the reason, and explain it in the PR. The reviewer must agree. Each accepted suppression is listed here:
 
-  ```sh
-  docker run --rm -v "$PWD:/src:ro" -w /src <image@digest from ci.yml> \
-    semgrep scan --metrics=off --error \
-    --config p/python --config p/security-audit --config p/github-actions --exclude .venv
-  ```
+  | Where | Rule | Why it does not apply |
+  | --- | --- | --- |
+  | `evals/bench/src/llm_bench/client.py`, `https_connection()` | `httpsconnection-detected` | The rule warns that old Python versions (before 3.4.3) did not check certificates. The project runs Python 3.12 and passes `ssl.create_default_context()`, which requires a valid certificate and a matching hostname; a test checks both. |
+- **Locally:** [ci-process.md, section 3.5](ci-process.md#35-source-code-scan-sast).
 
 ### 3.3 Files and settings scan (trivy)
 
 - **What:** a scanner for known-vulnerable dependencies, risky configuration (for example Dockerfiles, from milestone M1) and secrets in files.
 - **How it runs:** the official container image, pinned by digest, with the repository mounted read-only. It downloads its vulnerability database at each run. Only high and critical findings fail the job.
 - **When it fails:** fix the finding. An accepted exception goes in a `.trivyignore` file, one entry per line with the reason, added in a reviewed PR.
+- **Locally:** [ci-process.md, section 3.6](ci-process.md#36-files-and-settings-scan-files).
 
 ### 3.4 Secret scan of the history (gitleaks)
 
 - The `secrets` job downloads gitleaks, **checks the download against a recorded checksum**, and scans the **full history**, not only the change. Matches are hidden in the log.
 - If it finds a secret, treat the secret as leaked: replace (rotate) it at its source first, then remove it from the change.
+- **Locally:** [ci-process.md, section 3.3](ci-process.md#33-secret-scan-of-the-history-secrets).
 
 ## 4. How CI itself is protected
 

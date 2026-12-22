@@ -26,8 +26,8 @@ M1 can be built against a fake model before M0b, but is not ready to deploy unti
 | 1 | Protect the repository: ignore rules, git hooks, contributing rules | Merged |
 | 2 | Documentation and ADR 0001 | Merged |
 | 3 | Empty applications | Merged |
-| 4 | Automatic checks on GitHub (CI) | In review |
-| 5 | Benchmark tool | Planned |
+| 4 | Automatic checks on GitHub (CI) | Merged |
+| 5 | Benchmark tool | In review |
 | 6 | Golden-set draft | Planned |
 | 7 | Contract v0 (ADR 0002) | Planned |
 | 8 | Assistant settings file (ADR 0003) | Planned |

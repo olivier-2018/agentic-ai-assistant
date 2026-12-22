@@ -1,0 +1,5 @@
+# Benchmark variant of gemma4 e2b (quantization-aware build, about 4.3 GB): fixed 4096-token context window.
+# Only if the server's memory allows. Why the file: the OpenAI-compatible API
+# cannot set the context window per request. deploy/ollama/README.md
+FROM gemma4:e2b-it-qat
+PARAMETER num_ctx 4096

@@ -1,0 +1,5 @@
+# Benchmark variant of granite4.2 (3B): fixed 4096-token context window.
+# Why: the OpenAI-compatible API cannot set the context window per request.
+# Generation settings are sent per request (see .env.example). deploy/ollama/README.md
+FROM granite4.2:3b
+PARAMETER num_ctx 4096

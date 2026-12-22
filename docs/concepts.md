@@ -86,3 +86,18 @@ A glossary of the terms used in this repository, each with what it is and why it
 | CI (continuous integration) | Checks that run automatically on every pull request | Same checks for everyone |
 | pre-commit, gitleaks | A tool that runs checks before each commit; a secret scanner | See [pre-commit.md](pre-commit.md) |
 | uv | A tool that installs Python and its libraries from a lock file | One environment and one lock file for the repository |
+
+## Testing
+
+How to run each kind: [README, "Tests and checks"](../README.md#tests-and-checks).
+
+| Term | What it is | Why it matters here |
+| --- | --- | --- |
+| Unit test | A test of one part alone, with fakes for everything around it | Fast and repeatable; runs on every commit and in CI |
+| Contract test | A test that the API still matches its published description (OpenAPI) | Clients such as the portfolio break if the API drifts silently |
+| Integration test | A test of several parts together, for example the API with its real database | Catches what fakes hide; needs Docker, so it is a separate category |
+| Test marker (category) | A label on a test, such as `integration` or `needs_model`, used to select or leave out tests | Tests needing Docker or a real model never run by accident |
+| Test coverage | The share of code lines (and both outcomes of each `if`) that the tests run | Shows untested code; a hint, not a proof of good tests |
+| Flaky test | A test that sometimes passes and sometimes fails with no code change | Destroys trust in CI; fixed at once, never retried until it passes |
+| Benchmark | A measurement of a real model's speed under set conditions | Model choices are made from numbers, not impressions ([runbook](runbooks/benchmark.md)) |
+| Load test | Several simultaneous users simulated against the running service | Shows when the server must answer "busy" (M6) |

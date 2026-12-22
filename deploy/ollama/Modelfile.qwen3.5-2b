@@ -1,0 +1,5 @@
+# Benchmark variant of qwen3.5 (2B): fixed 4096-token context window.
+# Why: the OpenAI-compatible API cannot set the context window per request.
+# Generation settings are sent per request (see .env.example). deploy/ollama/README.md
+FROM qwen3.5:2b
+PARAMETER num_ctx 4096

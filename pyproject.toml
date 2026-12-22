@@ -6,7 +6,7 @@
 # tools (git hooks, linter, type checker, test runner) and their settings.
 # It is not a package and ships no code.
 # Must not: hold the assistant's runtime libraries. Those belong to the
-# workspace members (apps/api), each with its own pyproject.toml.
+# workspace members (apps/api, evals/bench), each with its own pyproject.toml.
 # See CONTRIBUTING.md for the commands.
 
 [project]
@@ -23,13 +23,15 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    # The workspace member, installed in editable mode so tests and the type
+    # The workspace members, installed in editable mode so tests and the type
     # checker see the current source.
     "assistant-api",
+    "llm-bench",
     "mypy>=2.5.0",
     "pip-audit>=2.10.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
 ]
 
@@ -44,16 +46,17 @@ package = false
 required-version = ">=0.14.0,<0.15"
 
 [tool.uv.workspace]
-members = ["apps/api"]
+members = ["apps/api", "evals/bench"]
 
 [tool.uv.sources]
 assistant-api = { workspace = true }
+llm-bench = { workspace = true }
 
 # --- ruff: style, bugs, security and docstring rules ------------------------
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["apps/api/src", "apps/api/tests"]
+src = ["apps/api/src", "apps/api/tests", "evals/bench/src", "evals/bench/tests"]
 
 [tool.ruff.lint]
 select = [
@@ -79,20 +82,57 @@ convention = "google"
 # docstring per test function is optional (D103); each test module still needs
 # its header docstring (D100).
 "apps/api/tests/**" = ["S101", "D103"]
+"evals/bench/tests/**" = ["S101", "D103"]
 
 # --- mypy: strict type checking ---------------------------------------------
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["apps/api/src", "apps/api/tests"]
-mypy_path = ["apps/api/src"]
+files = ["apps/api/src", "apps/api/tests", "evals/bench/src", "evals/bench/tests"]
+mypy_path = ["apps/api/src", "evals/bench/src", "evals/bench/tests"]
 warn_unreachable = true
 
 # --- pytest -----------------------------------------------------------------
 [tool.pytest.ini_options]
-testpaths = ["apps/api/tests"]
+testpaths = ["apps/api/tests", "evals/bench/tests"]
+# The benchmark tests import their shared fake server from conftest.py.
+pythonpath = ["evals/bench/tests"]
 # --strict-markers / --strict-config: typos in markers or settings fail
 # instead of being silently ignored. importlib mode avoids test-module name
 # clashes between future test folders.
-addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+# -m: by default only tests that need neither Docker nor a real model run, so
+# `uv run pytest` works on any machine and in CI's main job. A category is run
+# on purpose with its own -m (a later -m on the command line replaces this one),
+# for example `uv run pytest -m integration`. See README.md, "Tests and checks".
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+    "-m", "not integration and not needs_model",
+]
 xfail_strict = true
+# Test categories. A test without a marker is a unit or contract test: fake
+# model, no network, no services. Register a new category here, in the same PR
+# that first uses it.
+markers = [
+    "integration: needs services started with Docker (database, vector store); fake model",
+    "needs_model: needs a real model server; never runs in CI (no model there)",
+]
+
+# --- coverage: which code lines the tests run (uv run pytest --cov) ---------
+[tool.coverage.run]
+# The packages' own code only, not the tests or installed libraries.
+source = ["apps/api/src", "evals/bench/src"]
+# Count both outcomes of every `if`, not only whether the line ran.
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+# Report only for now: no minimum percentage until the API code exists (M1).
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "\\.\\.\\.",
+]
