@@ -61,6 +61,9 @@ VARIABLES: tuple[Variable, ...] = (
     Variable("BENCH_CONCURRENCY", "simultaneous requests"),
     Variable("BENCH_CACHE_MODE", "fresh (new prompt opening each time) or repeated"),
     Variable("BENCH_WARMUP", "unrecorded requests before measuring each length"),
+    Variable(
+        "BENCH_FAIL_FAST_RUNS", "skip the rest of a length after this many failed runs; 0: never"
+    ),
     Variable("BENCH_MAX_TOKENS", "answer length limit in tokens"),
     Variable("BENCH_TEMPERATURE", "randomness of the answers (0 = repeatable)"),
     Variable("BENCH_SEED", "random seed, for repeatable answers"),
@@ -85,6 +88,7 @@ class BenchConfig:
     concurrency: int
     cache_mode: str
     warmup: int
+    fail_fast_runs: int
     max_tokens: int
     temperature: float
     seed: int
@@ -108,7 +112,15 @@ def _reject_constant(name: str) -> Any:
 def _extra_body(text: str) -> dict[str, Any]:
     if not text.strip():
         return {}
-    value = json.loads(text, parse_constant=_reject_constant)
+    try:
+        value = json.loads(text, parse_constant=_reject_constant)
+    except json.JSONDecodeError as exc:
+        # The usual cause: in a .env file, `uv run --env-file` strips unquoted
+        # double quotes (shell rules), so {"a":"b"} arrives as {a:b}.
+        raise ValueError(
+            f"not valid JSON ({exc.msg}); in a .env file, wrap the JSON in single quotes, "
+            """for example BENCH_EXTRA_BODY='{"reasoning_effort":"none"}'"""
+        ) from exc
     if not isinstance(value, dict):
         raise ValueError("must be a JSON object")
     return value
@@ -188,6 +200,7 @@ def load_config(
         "concurrency": read("BENCH_CONCURRENCY", int),
         "cache_mode": read("BENCH_CACHE_MODE", _cache_mode),
         "warmup": read("BENCH_WARMUP", int),
+        "fail_fast_runs": read("BENCH_FAIL_FAST_RUNS", int),
         "max_tokens": read("BENCH_MAX_TOKENS", int),
         "temperature": read("BENCH_TEMPERATURE", _finite),
         "seed": read("BENCH_SEED", int),

@@ -9,7 +9,8 @@ option overrides its variable for one run; there are no defaults here, all
 values come from the environment (see the root .env.example).
 
 Exit codes: 0 when the benchmark ran (whether or not it met the pass marks: the
-table says), 1 when every request failed, 2 for missing or invalid settings or
+table says), 1 when every request failed or the benchmark stopped because its
+first request gave no visible answer, 2 for missing or invalid settings or
 a results folder that cannot be created (both checked before any request).
 
 Security notes: settings are validated before any request is sent; the server
@@ -35,7 +36,7 @@ from llm_bench.report import (
     summarize_records,
     write_results,
 )
-from llm_bench.runner import Scenario, ollama_loaded_models, run_scenario
+from llm_bench.runner import BenchmarkStoppedError, Scenario, ollama_loaded_models, run_scenario
 
 
 def option_name(variable: str) -> str:
@@ -67,12 +68,39 @@ def recorded_settings(config: BenchConfig) -> dict[str, Any]:
         "cache_mode": config.cache_mode,
         "runs_per_length": config.runs,
         "warmup_per_length": config.warmup,
+        "fail_fast_runs": config.fail_fast_runs,
         "first_token_timeout_s": config.first_token_timeout_s,
         "stall_timeout_s": config.stall_timeout_s,
         "ttft_p95_target_s": config.marks.ttft_p95_max_s,
         "min_tokens_per_second": config.marks.tok_s_min,
         "extra_body": json.dumps(config.extra_body) if config.extra_body else "",
     }
+
+
+#: The switch that turns a thinking model's thinking off through Ollama's
+#: OpenAI-compatible API (confirmed with qwen3.5 and gemma4). In a .env file it
+#: must be in single quotes: `uv run --env-file` reads values like a shell and
+#: would otherwise remove the double quotes, leaving invalid JSON.
+THINKING_OFF = '{"reasoning_effort":"none"}'
+
+
+def thinking_hint(config: BenchConfig) -> str:
+    """What to change when a model only thought and never answered.
+
+    Two cases, because the fix differs: no extra fields were sent (the usual
+    mistake: thinking was never switched off), or they were sent and the
+    server ignored them for this model.
+    """
+    if not config.extra_body:
+        return (
+            f"fix: switch thinking off with BENCH_EXTRA_BODY='{THINKING_OFF}' in .env, "
+            f"or --extra-body '{THINKING_OFF}' for one run (docs/runbooks/benchmark.md)"
+        )
+    return (
+        "fix: BENCH_EXTRA_BODY is set, but the model still only thought: the server may ignore "
+        "that switch for this model; check the model's own thinking switch, or raise "
+        "BENCH_MAX_TOKENS (docs/runbooks/benchmark.md)"
+    )
 
 
 def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = None) -> int:
@@ -98,6 +126,7 @@ def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = 
             concurrency=config.concurrency,
             cache_mode=config.cache_mode,
             warmup=config.warmup,
+            fail_fast_runs=config.fail_fast_runs,
         )
     except (ConfigError, ValueError) as exc:
         parser.error(str(exc))  # exits with code 2
@@ -117,7 +146,15 @@ def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = 
         f"at once, {config.warmup} warm-up per length, cache mode {config.cache_mode}, "
         f"max_tokens {config.max_tokens}"
     )
-    records = run_scenario(endpoint, settings, scenario, progress=display)
+    try:
+        records = run_scenario(endpoint, settings, scenario, progress=display)
+    except BenchmarkStoppedError as exc:
+        display.log(f"stopped: {exc}")
+        display.log(thinking_hint(config))
+        # The folder was created by this run and nothing was written to it yet;
+        # rmdir only removes an empty folder, so no result can be lost.
+        folder.rmdir()
+        return 1
     if config.ollama_ps:
         display.log("asking Ollama which models are loaded")
     loaded = (
@@ -130,9 +167,10 @@ def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = 
     unanswered = sum(1 for r in records if r.metrics.error == NO_VISIBLE_ANSWER)
     if unanswered:
         display.log(
-            f"{unanswered} run(s) ended without a visible answer: the model may have spent "
-            "max_tokens thinking (see docs/runbooks/benchmark.md, thinking models)"
+            f"{unanswered} run(s) ended without a visible answer: the model spent "
+            "max_tokens thinking"
         )
+        display.log(thinking_hint(config))
     write_results(folder, config.label, shown, summaries, records, loaded)
     display.log(f"results written to {folder}")
     return 1 if records and all(r.metrics.error is not None for r in records) else 0

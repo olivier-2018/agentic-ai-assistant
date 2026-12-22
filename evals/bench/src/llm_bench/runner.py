@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from llm_bench.client import MAX_LINE_BYTES, Endpoint, RequestSettings, stream_chat
-from llm_bench.metrics import RunMetrics, run_metrics
+from llm_bench.metrics import NO_VISIBLE_ANSWER, RunMetrics, run_metrics
 from llm_bench.progress import ProgressListener, RequestDone, SilentProgress
 from llm_bench.prompts import build_messages
 
@@ -36,11 +36,26 @@ MAX_RUNS = 100
 MAX_WARMUP = 10
 
 
+class BenchmarkStoppedError(RuntimeError):
+    """The settings cannot give useful numbers, so the benchmark stopped early.
+
+    Raised when the very first request (warm-up or measured) ends without any
+    visible answer: with identical settings every later request would end the
+    same way, typically because a thinking model's thinking was not switched
+    off. Stopping at once costs one request instead of the whole benchmark.
+    """
+
+
 @dataclass(frozen=True)
 class Scenario:
     """What to measure; identical settings for every request of the benchmark.
 
     No defaults here: values come from the environment (see llm_bench.config).
+
+    ``fail_fast_runs``: when this many measured runs of a prompt length have all
+    failed (every request of each), the rest of that length is skipped; 0 never
+    skips. Failures are still recorded: a length where every request times out
+    is a result ("too slow"), it just does not need 30 confirmations.
     """
 
     lengths: Sequence[int]
@@ -48,6 +63,7 @@ class Scenario:
     concurrency: int
     cache_mode: str
     warmup: int
+    fail_fast_runs: int
 
     def __post_init__(self) -> None:
         """Reject values that would produce no or misleading measurements."""
@@ -61,6 +77,8 @@ class Scenario:
             raise ValueError(f"cache_mode must be one of {', '.join(CACHE_MODES)}")
         if not 0 <= self.warmup <= MAX_WARMUP:
             raise ValueError(f"warmup must be between 0 and {MAX_WARMUP}")
+        if not 0 <= self.fail_fast_runs <= MAX_RUNS:
+            raise ValueError(f"fail_fast_runs must be between 0 and {MAX_RUNS}")
 
 
 @dataclass(frozen=True)
@@ -107,14 +125,32 @@ def run_scenario(
     Progress: every request, warm-up included, is reported to ``progress`` as
     it starts and ends, so a failed warm-up (for example a model that took too
     long to load) is visible instead of silently ignored.
+
+    Stopping early: see ``BenchmarkStoppedError`` (first request without a visible
+    answer: the whole benchmark stops) and ``Scenario.fail_fast_runs`` (one
+    prompt length that keeps failing: only that length is cut short).
+
+    Raises:
+        BenchmarkStoppedError: if the first request ended without a visible answer.
     """
     listener: ProgressListener = progress or SilentProgress()
     listener.begin(total_requests(scenario))
     records: list[RunRecord] = []
     repeated_nonce = nonce_factory()
+    first_request = True
 
     def send(messages: list[dict[str, str]]) -> RunMetrics:
         return run_metrics(stream_chat(endpoint, settings, messages, on_chunk=listener.chunk))
+
+    def check_first(metrics: RunMetrics) -> None:
+        nonlocal first_request
+        if first_request:
+            first_request = False
+            if metrics.error == NO_VISIBLE_ANSWER:
+                raise BenchmarkStoppedError(
+                    "the first request ended without a visible answer: the model spent "
+                    f"all {settings.max_tokens} tokens (max_tokens) thinking"
+                )
 
     try:
         for length in scenario.lengths:
@@ -130,6 +166,9 @@ def run_scenario(
                 listener.finished(
                     RequestDone("warm-up", length, index, scenario.warmup, 0, metrics)
                 )
+                check_first(metrics)
+            all_failed_so_far = True
+            error_kinds: set[str] = set()
             for run in range(scenario.runs):
                 listener.started("run", length, run, scenario.runs)
                 batch = [messages() for _ in range(scenario.concurrency)]
@@ -138,6 +177,17 @@ def run_scenario(
                 for slot, metrics in enumerate(results):
                     records.append(RunRecord(length, run, slot, metrics))
                     listener.finished(RequestDone("run", length, run, scenario.runs, slot, metrics))
+                check_first(results[0])
+                all_failed_so_far = all_failed_so_far and all(m.error for m in results)
+                error_kinds.update(m.error for m in results if m.error)
+                done = run + 1
+                if all_failed_so_far and done == scenario.fail_fast_runs < scenario.runs:
+                    listener.skipped(
+                        (scenario.runs - done) * scenario.concurrency,
+                        f"length ~{length}: skipping the remaining {scenario.runs - done} "
+                        f"run(s), the first {done} all failed ({', '.join(sorted(error_kinds))})",
+                    )
+                    break
     finally:
         # Also on Ctrl+C, so the terminal is not left with a half-drawn bar.
         listener.end()

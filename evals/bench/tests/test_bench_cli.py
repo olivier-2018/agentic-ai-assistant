@@ -119,20 +119,62 @@ def test_an_unwritable_results_folder_stops_before_any_request(
     assert fake_server.behaviour.requests == []
 
 
-def test_a_model_that_only_thinks_is_reported_as_giving_no_answer(
-    fake_server: FakeServer, environ: dict[str, str], capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize("warmup", ["0", "1"])
+def test_stops_after_the_first_request_when_a_model_only_thinks(
+    fake_server: FakeServer,
+    environ: dict[str, str],
+    capsys: pytest.CaptureFixture[str],
+    warmup: str,
 ) -> None:
+    # With unchanged settings every later request would end the same way.
     fake_server.behaviour.reasoning = ["hmm", " thinking"]
     fake_server.behaviour.tokens = []
     environ["LLM_BASE_URL"] = fake_server.base_url
-    assert main([], environ) == 1  # every run failed
-    output = capsys.readouterr()
-    assert "Thinking runs" in output.out
-    assert "without a visible answer" in output.err
+    assert main(["--runs", "5", "--warmup", warmup], environ) == 1
+    assert len(fake_server.behaviour.requests) == 1
+    err = capsys.readouterr().err
+    assert "stopped: the first request ended without a visible answer" in err
+    assert """BENCH_EXTRA_BODY='{"reasoning_effort":"none"}'""" in err
+    assert list(Path(environ["BENCH_OUTPUT_DIR"]).iterdir()) == []  # empty folder removed
+
+
+def test_the_hint_differs_when_the_thinking_switch_was_already_sent(
+    fake_server: FakeServer, environ: dict[str, str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_server.behaviour.reasoning = ["hmm"]
+    fake_server.behaviour.tokens = []
+    environ["LLM_BASE_URL"] = fake_server.base_url
+    assert main(["--extra-body", '{"reasoning_effort":"none"}'], environ) == 1
+    assert "BENCH_EXTRA_BODY is set, but the model still only thought" in capsys.readouterr().err
+
+
+def test_a_prompt_length_that_keeps_failing_is_cut_short(
+    fake_server: FakeServer, environ: dict[str, str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_server.behaviour.status = 500
+    environ["LLM_BASE_URL"] = fake_server.base_url
+    assert main(["--runs", "5", "--fail-fast-runs", "2"], environ) == 1
+    assert len(fake_server.behaviour.requests) == 2
+    assert "skipping the remaining 3 run(s), the first 2 all failed (http status 500)" in (
+        capsys.readouterr().err
+    )
     (folder,) = Path(environ["BENCH_OUTPUT_DIR"]).iterdir()
     scenario = json.loads((folder / "summary.json").read_text())["scenarios"][0]
-    assert scenario["error_kinds"] == ["no visible answer"]
-    assert scenario["reasoning_runs"] == 2
+    assert scenario["runs"] == 2  # failures are still recorded
+
+
+def test_zero_fail_fast_runs_never_skips(fake_server: FakeServer, environ: dict[str, str]) -> None:
+    fake_server.behaviour.status = 500
+    environ["LLM_BASE_URL"] = fake_server.base_url
+    assert main(["--runs", "3", "--fail-fast-runs", "0"], environ) == 1
+    assert len(fake_server.behaviour.requests) == 3
+
+
+def test_extra_json_stripped_of_its_quotes_gets_a_quoting_hint() -> None:
+    # What `uv run --env-file` makes of an unquoted {"reasoning_effort":"none"}.
+    values = env_example_values() | {"BENCH_EXTRA_BODY": "{reasoning_effort:none}"}
+    with pytest.raises(ConfigError, match="wrap the JSON in single quotes"):
+        load_config(values)
 
 
 @pytest.mark.parametrize("label", ["../../etc", "/abs/path", "a/b\\c", "..", ""])
@@ -158,6 +200,7 @@ def test_a_run_writes_results_without_the_server_address(
         assert "127.0.0.1" not in (folder / name).read_text()
     output = capsys.readouterr()
     assert "Benchmark: quiet" in output.out
+    assert "Thinking runs" in output.out
     assert "length ~300 run 2/2: first word" in output.err  # one log line per request
     assert "127.0.0.1" not in output.err
 

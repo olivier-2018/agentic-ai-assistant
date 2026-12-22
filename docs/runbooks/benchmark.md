@@ -47,13 +47,31 @@ It also records total time, prompt and answer token counts, how many runs contai
 
    Between two benchmarks of different models, unload the previous one the same way.
 4. **Settings file:** `cp .env.example .env` (once), then set `BENCH_MODEL` to the variant name and `LLM_BASE_URL` to where Ollama listens.
-5. **Thinking models** (such as qwen3.5) may think before answering, which delays the first word. The hidden thinking counts towards `BENCH_MAX_TOKENS`; if it uses up the limit before the answer starts, the run fails with `no visible answer` (the visitor would see nothing). The summary's "Thinking runs" column shows how many runs thought. Measure with the thinking step switched off if the server supports it, for example `--extra-body '{"reasoning_effort": "none"}'`; a model that only gives answers in time while thinking is too slow for the assistant.
+5. **Thinking models** (qwen3.5 and gemma4 among the candidates) think before answering, which delays the first word. The hidden thinking counts towards `BENCH_MAX_TOKENS`; if it uses up the limit before the answer starts, the run fails with `no visible answer` (the visitor would see nothing). Switch the thinking step off: a model that only answers in time while thinking is too slow for the assistant anyway.
+
+   - In `.env`, **with the single quotes**: `BENCH_EXTRA_BODY='{"reasoning_effort":"none"}'`. Without them, `uv run --env-file` removes the double quotes (it reads values like a shell), and the tool stops with "not valid JSON".
+   - For one run: `--extra-body '{"reasoning_effort":"none"}'`.
+
+   Sending this switch to a model that does not think does no harm. The summary's "Thinking runs" column shows how many runs still thought; it should be 0.
 
 ## 3. Run on a development computer
+
+First a **check run** of about a minute: one request at the shortest length. It proves the settings (model name, thinking switch) before a run of 20 minutes or more. Its row must show no errors and "Thinking runs" 0.
+
+```sh
+uv run --env-file .env python -m llm_bench --lengths 300 --runs 1 --label check
+```
+
+Then the full run:
 
 ```sh
 uv run --env-file .env python -m llm_bench
 ```
+
+**Stopping early** (so a wrong setting or a hopeless case costs minutes, not the whole run):
+
+- If the **very first request** ends without a visible answer, the tool stops at once, says how to fix it (usually: switch thinking off, step 5 above) and exits with code 1. Nothing is written.
+- If the first `BENCH_FAIL_FAST_RUNS` measured runs (default 3) of a prompt length **all fail**, for example every request timing out on a 3000-token prompt, the rest of that length is skipped and the tool moves on to the next length. The failures are kept in the results: "every request too slow" is a result. `BENCH_FAIL_FAST_RUNS=0` never skips.
 
 While it runs, the tool logs one timestamped line per request (warm-up included): time to first visible word, writing speed, tokens, whether the model thought, or the error. In an interactive terminal a progress bar below the log shows requests done, time elapsed and left, and whether text (answer or thinking) is arriving right now. Progress goes to standard error; the summary table is printed at the end and saved with the raw data in `evals/bench/results/<time>_<label>_<4 random characters>/` (ignored by git; the tool creates it before the first request, so an unwritable folder stops it at once). A command-line option overrides one setting for one run, for example `--runs 3 --label trial`. `--help` lists them.
 
@@ -104,8 +122,10 @@ The tool measures; the operator sets up the situation and names it with `--label
 
 ## 6. Read the results
 
-`summary.md` has one row per prompt length: target and measured prompt tokens, runs, errors, TTFT p50/p95/max, tok/s median/min, longest pause, total p95, and whether all pass marks are met (and if not, which failed).
+`summary.md` has one row per prompt length: target and measured prompt tokens, runs, errors, thinking runs, TTFT p50/p95/max, tok/s median/min, longest pause, total p95, and whether all pass marks are met (and if not, which failed). The kinds of error (for example `first token timeout`) are in `summary.json`, and the log names them as they happen.
 
+- **"Runs" lower than `BENCH_RUNS`:** that length was cut short because its first runs all failed (see [stopping early](#3-run-on-a-development-computer)). It fails its pass marks.
+- **Numbers shown as "-":** no successful run gave that number (every run of the row failed).
 - **The longest prompt that still passes** sets how much history and document text the assistant may put into a prompt.
 - **The concurrency that still passes** sets when the assistant answers "busy".
 - `runs.jsonl` holds every request, for closer looks.

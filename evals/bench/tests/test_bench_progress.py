@@ -89,6 +89,15 @@ def test_the_bar_shows_progress_activity_and_time_left() -> None:
     assert "length ~1000, run 1/4" in bar
 
 
+def test_skipped_requests_are_logged_and_taken_off_the_total() -> None:
+    shown, stream, _ = display(live=False)
+    shown.begin(10)
+    shown.finished(RequestDone("run", 3000, 0, 10, 0, metrics("first token timeout")))
+    shown.skipped(9, "length ~3000: skipping the remaining 9 run(s)")
+    assert "/1 " in shown.bar()  # 1 of 1: the bar can reach its end
+    assert "skipping the remaining 9 run(s)" in stream.getvalue()
+
+
 def test_the_live_bar_is_erased_when_the_benchmark_ends() -> None:
     shown, stream, _ = display(live=True)
     shown.begin(1)
@@ -108,6 +117,7 @@ class Recorder:
         self.batches: list[tuple[str, int, int]] = []
         self.chunks: list[bool] = []
         self.done: list[RequestDone] = []
+        self.skips: list[tuple[int, str]] = []
         self.ended = False
 
     def begin(self, total_requests: int) -> None:
@@ -126,6 +136,10 @@ class Recorder:
         """Keep each finished request."""
         self.done.append(done)
 
+    def skipped(self, requests: int, reason: str) -> None:
+        """Keep each skip."""
+        self.skips.append((requests, reason))
+
     def end(self) -> None:
         """Note that the benchmark ended."""
         self.ended = True
@@ -133,7 +147,9 @@ class Recorder:
 
 def test_the_runner_reports_every_request_warm_up_included(fake_server: FakeServer) -> None:
     fake_server.behaviour.reasoning = ["hmm"]
-    scenario = Scenario(lengths=[300, 1000], runs=2, concurrency=2, cache_mode="fresh", warmup=1)
+    scenario = Scenario(
+        lengths=[300, 1000], runs=2, concurrency=2, cache_mode="fresh", warmup=1, fail_fast_runs=0
+    )
     settings = RequestSettings(
         model="fake-model",
         max_tokens=50,

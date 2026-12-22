@@ -73,6 +73,9 @@ class ProgressListener(Protocol):
     def finished(self, done: RequestDone) -> None:
         """One request ended, successfully or not."""
 
+    def skipped(self, requests: int, reason: str) -> None:
+        """``requests`` planned requests will not be sent, for ``reason``."""
+
     def end(self) -> None:
         """The benchmark is over; stop redrawing."""
 
@@ -90,6 +93,9 @@ class SilentProgress:
         """Do nothing."""
 
     def finished(self, done: RequestDone) -> None:
+        """Do nothing."""
+
+    def skipped(self, requests: int, reason: str) -> None:
         """Do nothing."""
 
     def end(self) -> None:
@@ -194,6 +200,12 @@ class ProgressDisplay:
         with self._lock:
             self._done += 1
         self.log(describe(done))
+
+    def skipped(self, requests: int, reason: str) -> None:
+        """Log why requests are skipped and take them off the bar's total."""
+        with self._lock:
+            self._total = max(self._total - requests, self._done)
+        self.log(reason)
 
     def end(self) -> None:
         """Stop the redraw thread, erase the bar and log the elapsed time."""
