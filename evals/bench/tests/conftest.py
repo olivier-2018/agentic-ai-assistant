@@ -116,14 +116,25 @@ def fake_server() -> Iterator[FakeServer]:
         server.server_close()
 
 
+def unquote(value: str) -> str:
+    """Remove one pair of surrounding quotes, as `uv run --env-file` does.
+
+    Only what .env.example uses: a value wrapped in single quotes is taken
+    literally; double quotes are removed too. Unquoted values stay as they are.
+    """
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+        return value[1:-1]
+    return value
+
+
 def env_example_values() -> dict[str, str]:
-    """The variables and values of the repository's .env.example."""
+    """The variables and values of the repository's .env.example, quotes removed."""
     pattern = re.compile(r"^([A-Z][A-Z0-9_]*)=(.*)$")
     values: dict[str, str] = {}
     for line in (ROOT / ".env.example").read_text(encoding="utf-8").splitlines():
         match = pattern.match(line.strip())
         if match:
-            values[match.group(1)] = match.group(2)
+            values[match.group(1)] = unquote(match.group(2))
     return values
 
 

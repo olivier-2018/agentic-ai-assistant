@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import ROOT, FakeServer, env_example_values
+from conftest import ROOT, FakeServer, env_example_values, unquote
 from llm_bench.cli import main
 from llm_bench.config import VARIABLES, ConfigError, load_config
 from llm_bench.prompts import build_messages
@@ -25,6 +25,25 @@ def test_the_documented_defaults_are_valid() -> None:
     config = load_config(env_example_values())
     assert config.lengths == [300, 1000, 2000, 3000]
     assert config.marks.max_gap_max_s == config.stall_timeout_s
+
+
+def test_the_documented_defaults_switch_thinking_off() -> None:
+    # The default model thinks; without this switch every run ends without an answer.
+    assert load_config(env_example_values()).extra_body == {"reasoning_effort": "none"}
+
+
+@pytest.mark.parametrize(
+    ("raw", "value"),
+    [
+        ("""'{"reasoning_effort":"none"}'""", '{"reasoning_effort":"none"}'),
+        ('"quiet"', "quiet"),
+        ("quiet", "quiet"),
+        ("", ""),
+        ("'", "'"),
+    ],
+)
+def test_env_values_lose_their_surrounding_quotes_like_uv_reads_them(raw: str, value: str) -> None:
+    assert unquote(raw) == value
 
 
 def test_code_reads_no_variable_that_is_not_documented() -> None:
@@ -130,6 +149,7 @@ def test_stops_after_the_first_request_when_a_model_only_thinks(
     fake_server.behaviour.reasoning = ["hmm", " thinking"]
     fake_server.behaviour.tokens = []
     environ["LLM_BASE_URL"] = fake_server.base_url
+    environ["BENCH_EXTRA_BODY"] = ""  # the switch not set: the hint must name it
     assert main(["--runs", "5", "--warmup", warmup], environ) == 1
     assert len(fake_server.behaviour.requests) == 1
     err = capsys.readouterr().err

@@ -28,8 +28,8 @@ M1 can be built against a fake model before M0b, but is not ready to deploy unti
 | 3 | Empty applications | Merged |
 | 4 | Automatic checks on GitHub (CI) | Merged |
 | 5 | Benchmark tool and test structure | Merged |
-| 6 | Evaluation strategy (ADR 0002) | In review |
-| 7 | Benchmark: thinking switched off by default | Planned |
+| 6 | Evaluation strategy (ADR 0002) | Merged |
+| 7 | Benchmark: thinking switched off by default | In review |
 | 8 | Evaluation packs: format, level-0 smoke pack, review and approval tool | Planned |
 | 9 | Contract v0 (ADR 0003) | Planned |
 | 10 | Assistant settings file (ADR 0004) | Planned |
