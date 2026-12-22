@@ -21,6 +21,7 @@ Copy the file to `.env` (never committed), adjust the values for your machine, a
 - [Contract outline](docs/contract.md): the API clients use
 - [Concepts](docs/concepts.md): glossary of the terms used
 - [Security](docs/security.md): every security measure, CI check and review, in one place
+- [CI process](docs/ci-process.md): what CI runs, how to run each check locally, and how to fix a failure
 
 ## Contributing
 

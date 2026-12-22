@@ -99,11 +99,26 @@ class Endpoint:
     def connect(self, timeout_s: float) -> http.client.HTTPConnection:
         """Open a connection (not yet connected) with the given socket timeout."""
         if self.scheme == "https":
-            # Default context: certificate and hostname verification stay on.
-            return http.client.HTTPSConnection(
-                self.host, self.port, timeout=timeout_s, context=ssl.create_default_context()
-            )
+            return https_connection(self.host, self.port, timeout_s)
         return http.client.HTTPConnection(self.host, self.port, timeout=timeout_s)
+
+
+def https_connection(host: str, port: int, timeout_s: float) -> http.client.HTTPSConnection:
+    """An HTTPS connection that verifies the server's certificate and hostname.
+
+    ``ssl.create_default_context()`` turns on certificate verification
+    (``CERT_REQUIRED``) and hostname checking, using the system's trusted
+    certificates; a test checks both.
+
+    Static-analysis note: semgrep's ``httpsconnection-detected`` rule flags every
+    use of ``HTTPSConnection``, because Python versions before 3.4.3 did not
+    verify certificates by default. This project runs Python 3.12 and passes the
+    verifying context explicitly, so the finding does not apply; the suppression
+    below names only that rule (see docs/security.md, section 3.2).
+    """
+    context = ssl.create_default_context()
+    # nosemgrep: python.lang.security.audit.httpsconnection-detected.httpsconnection-detected
+    return http.client.HTTPSConnection(host, port, timeout=timeout_s, context=context)
 
 
 @dataclass(frozen=True)

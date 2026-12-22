@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import http.client
+import ssl
 from typing import Any
 
 import pytest
@@ -117,6 +119,17 @@ def test_reports_an_unreachable_server_as_a_connection_error() -> None:
 def test_rejects_unsafe_or_malformed_base_urls(url: str) -> None:
     with pytest.raises(ValueError, match="base URL"):
         Endpoint.parse(url)
+
+
+def test_https_connections_require_a_valid_certificate_and_matching_hostname() -> None:
+    # Backs the semgrep suppression in client.https_connection(). The connection
+    # object is only created, never opened: no network is used.
+    conn = Endpoint.parse("https://model-server.invalid/v1").connect(1.0)
+    assert isinstance(conn, http.client.HTTPSConnection)
+    context = vars(conn)["_context"]
+    assert isinstance(context, ssl.SSLContext)
+    assert context.verify_mode == ssl.CERT_REQUIRED
+    assert context.check_hostname is True
 
 
 @pytest.mark.parametrize(

@@ -28,14 +28,15 @@ This table is updated in the same PR that adds or changes a command.
 | Format code | `uv run ruff format` (check only: `uv run ruff format --check`) |
 | Type-check (strict) | `uv run mypy` |
 | Run tests | `uv run pytest` |
-| Audit dependencies for known vulnerabilities | See [docs/security.md](docs/security.md#31-dependency-audit-pip-audit) |
+| Audit dependencies for known vulnerabilities | See [docs/ci-process.md](docs/ci-process.md#34-dependency-audit-dependencies) |
+| Run any CI check locally | See [docs/ci-process.md](docs/ci-process.md#3-run-the-checks-locally) |
 | Benchmark a model (settings in `.env`) | `uv run --env-file .env python -m llm_bench`; see [docs/runbooks/benchmark.md](docs/runbooks/benchmark.md) |
 
 All Python commands run from the repository root; the settings for ruff, mypy and pytest are in the root `pyproject.toml`. The repository requires **uv 0.14.x** (`required-version` in `pyproject.toml`); any other version stops with a clear message. Running the API, image builds and database migrations: added as each part is created.
 
 ## Automatic checks (CI)
 
-Every pull request, every merge to `main` and a weekly scheduled run execute [.github/workflows/ci.yml](.github/workflows/ci.yml): lint, format, types and tests; the git-hook file checks; a secret scan of the full history; a dependency audit; a source-code scan (semgrep); and a scan of the repository's files and settings (trivy). All must pass before merging. Changes to workflow files need a security review, stated in the PR. What each check does and how to run it locally: [docs/security.md](docs/security.md).
+Every pull request, every merge to `main` and a weekly scheduled run execute [.github/workflows/ci.yml](.github/workflows/ci.yml): lint, format, types and tests; the git-hook file checks; a secret scan of the full history; a dependency audit; a source-code scan (semgrep); and a scan of the repository's files and settings (trivy). All must pass before merging. Changes to workflow files need a security review, stated in the PR. How to run each check locally and what to do when one fails: [docs/ci-process.md](docs/ci-process.md); why each check exists: [docs/security.md](docs/security.md#3-ci-checks).
 
 ## Branches and pull requests
 
