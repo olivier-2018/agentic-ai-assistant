@@ -44,9 +44,13 @@ All six jobs must pass before a pull request can be merged (branch protection, [
 | `sast` (Source code scan) | semgrep with the `p/python`, `p/security-audit` and `p/github-actions` rule sets | Any finding |
 | `files` (Files and settings scan) | trivy: vulnerable dependencies, risky configuration, secrets in files | A high or critical finding |
 
+`pytest` in the `python` job runs the default test selection: tests that need Docker services (`integration`) or a real model (`needs_model`) are left out ([test categories](../README.md#rules-for-tests)). Tests needing a real model never run in CI, because CI has no model server; integration tests get their own job when they arrive (M1).
+
 ## 3. Run the checks locally
 
-Run everything from the repository root, in the project's environment (`uv sync --locked`, see [CONTRIBUTING.md](../CONTRIBUTING.md#setup)). The commands below match the workflow; if the workflow changes, change this section in the same pull request.
+Run everything from the repository root, in the project's environment (`uv sync --locked`, see [CONTRIBUTING.md](../CONTRIBUTING.md#setup)). The commands below match the workflow; if the workflow changes, change this section, and [`scripts/check.sh`](../scripts/check.sh), in the same pull request.
+
+**Shortcut for 3.1 and 3.2:** `scripts/check.sh` runs both, in order, stopping at the first failure, and adds a coverage report to the tests. The sections below give each command alone.
 
 Sections 3.3, 3.5 and 3.6 read the pinned versions straight from `ci.yml`, so they always use exactly what CI uses. They need [Docker](https://docs.docker.com/) or a download, and network access to the tools' official sources (stated in each section).
 

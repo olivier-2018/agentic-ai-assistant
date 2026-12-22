@@ -27,7 +27,8 @@ This table is updated in the same PR that adds or changes a command.
 | Lint (style, bugs, security, docstrings) | `uv run ruff check` |
 | Format code | `uv run ruff format` (check only: `uv run ruff format --check`) |
 | Type-check (strict) | `uv run mypy` |
-| Run tests | `uv run pytest` |
+| Run all fast checks CI runs (lint, format, types, tests with coverage, hooks) | `scripts/check.sh` |
+| Run tests (default categories) | `uv run pytest`; parts, single tests, categories and coverage: see [README, "Tests and checks"](README.md#tests-and-checks) |
 | Audit dependencies for known vulnerabilities | See [docs/ci-process.md](docs/ci-process.md#34-dependency-audit-dependencies) |
 | Run any CI check locally | See [docs/ci-process.md](docs/ci-process.md#3-run-the-checks-locally) |
 | Benchmark a model (settings in `.env`) | `uv run --env-file .env python -m llm_bench`; see [docs/runbooks/benchmark.md](docs/runbooks/benchmark.md) |
@@ -59,6 +60,9 @@ Reviewers must be able to understand *why* code exists, not only *what* it does.
 - Architectural choices get an ADR (Architecture Decision Record) in `docs/adr/NNNN-title.md`, written before the change: context, decision, alternatives, consequences.
 - Types are documentation: type hints and pydantic models everywhere.
 - Tests are named as behaviours, for example "refuses an out-of-scope question". Unit and contract tests use a deterministic fake model, never a real one.
+- Each part hosts its own tests in a `tests/` folder next to its code, listed in `testpaths` in the root `pyproject.toml`. Tests needing Docker services or a real model carry a registered marker (`integration`, `needs_model`); see [test rules](README.md#rules-for-tests).
+- **No flaky tests:** a test that sometimes fails without a code change is fixed or removed in the same PR that notices it, never re-run until it passes. Prefer a fake clock to real waiting.
+- New behaviour comes with tests; the coverage report (`scripts/check.sh`) shows lines no test runs. There is no minimum percentage until M1.
 
 ## Security rules
 
