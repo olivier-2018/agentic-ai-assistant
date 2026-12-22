@@ -15,5 +15,5 @@ Runbooks are written in the milestone that creates the thing they operate. None 
 | `remote-debug.md` | A problem appears only on the server: logs, replay of a recorded session, temporary debug image | M1 |
 | `secret-rotation.md` | Replacing the service key or a database password, routinely or after a leak | M1 |
 | `model-swap.md` | Changing the model of an assistant | M0b, extended in M5 |
-| `reindex.md` | Rebuilding the document index, for example after changing the embedding model | M3 |
+| `reindex.md` | Rebuilding the document index, for example after changing the embedding model | M2 |
 | `backup-restore.md` | Backing up and restoring settings, records and the document index within the retention period | M6 |

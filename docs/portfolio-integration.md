@@ -1,6 +1,6 @@
 # Portfolio integration
 
-Where the portfolio website (a separate repository) will change to use this assistant, planned for milestone M2. This page lists the touchpoints and the target state only. The changes themselves are planned and made in a session opened in the portfolio repository, never from this one.
+Where the portfolio website (a separate repository) will change to use this assistant, planned for milestone M3 (after RAG, M2: [ADR 0002, section 11](adr/0002-evaluation-strategy.md#11-milestone-order-rag-before-portfolio-integration)). This page lists the touchpoints and the target state only. The changes themselves are planned and made in a session opened in the portfolio repository, never from this one.
 
 Paths below are relative to the portfolio repository.
 
@@ -56,5 +56,5 @@ The route adds the service key, so it must not become a door to anything else:
 ## Order of work
 
 1. Milestone M1: the assistant is built against contract version 0 and deployed internally.
-2. Milestone M2: the portfolio adds the proxy route and the widget behind the feature flag, then removes the previous chat integration once the new assistant is live.
+2. Milestone M3: the portfolio adds the proxy route and the widget behind the feature flag, then removes the previous chat integration once the new assistant is live.
 3. Contract changes after that follow the order in [contract.md](contract.md#versioning).

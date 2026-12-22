@@ -34,7 +34,7 @@ A glossary of the terms used in this repository, each with what it is and why it
 | Ingestion, chunk | Splitting documents into passages (chunks) and storing their embeddings | Chunk size trades context against prompt length |
 | Vector database, Qdrant | A database that finds the stored embeddings nearest to a question's embedding | Where document passages are searched |
 | Retrieval score threshold | The minimum similarity for a passage to be used | Below it the assistant says it does not know, instead of guessing |
-| Golden set | A fixed list of test questions with expected behaviour | Run before any model, prompt or document change is published |
+| Golden set | A fixed list of test questions with expected behaviour | Generalised into evaluation packs ([ADR 0002](adr/0002-evaluation-strategy.md)); run before any model, prompt or document change is published |
 | Fake LLM | A deterministic stand-in for a model, used in tests | Fast, repeatable tests without a real model |
 
 ## Safety and privacy
@@ -101,3 +101,9 @@ How to run each kind: [README, "Tests and checks"](../README.md#tests-and-checks
 | Flaky test | A test that sometimes passes and sometimes fails with no code change | Destroys trust in CI; fixed at once, never retried until it passes |
 | Benchmark | A measurement of a real model's speed under set conditions | Model choices are made from numbers, not impressions ([runbook](runbooks/benchmark.md)) |
 | Load test | Several simultaneous users simulated against the running service | Shows when the server must answer "busy" (M6) |
+| Evaluation pack | A small document collection with questions, each with its expected behaviour (answer, "I don't know", decline, refuse) and the passages holding the answer | The unit of evaluation data for any assistant ([ADR 0002](adr/0002-evaluation-strategy.md)) |
+| Evaluation level | How much effort a pack costs: 0 smoke test, 1 public sample, 2 generated, 3 private and hand-made | Effort grows only when a lighter level is not enough |
+| Recall@k, mean reciprocal rank | Retrieval scores: how often the right passage is among the first *k* results, and how high it ranks | Measure the search layer without any language model, so tuning is cheap |
+| LLM judge | A strong model asked to mark another model's free-text answers | Scores what simple checks cannot; recorded and checked against a person's marks |
+| Contamination | Test data that a model saw during training, so it answers from memory | Inflates scores on public datasets; countered with unanswerable questions and unseen documents |
+| Quarantine, vetting gate | Downloaded or generated data waits apart until a person has reviewed and approved it | No unreviewed text (which may hide prompt injection) reaches a model |
