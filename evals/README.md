@@ -5,8 +5,8 @@ Tools and data that judge a model, a prompt or a document index by measurement r
 | Part | Contents | Status |
 | --- | --- | --- |
 | [`bench/`](bench/README.md) | Benchmark tool: time to first token, writing speed, pauses, memory, at several prompt lengths and loads | Available (M0a, PR 5) |
-| Evaluation packs | Documents, questions with expected behaviour, and labels for the passages holding each answer; levels 0 (smoke test) to 3 (private) | Planned: format, level-0 pack and review tool (M0a, PR 8) |
-| Review and approval tool | Shows quarantined data safely, records the owner's approval by fingerprint; nothing unapproved can run | Planned (M0a, PR 8) |
+| [`packs/`](packs/README.md): evaluation packs | Documents, questions with expected behaviour, and quotes showing where each answer is; levels 0 (smoke test) to 3 (private) | Available: format and the level-0 smoke pack (M0a, PR 8) |
+| [`packs/`](packs/README.md): review and approval tool | Shows quarantined data safely, records the owner's approval by fingerprint; nothing unapproved can be used | Available (M0a, PR 8) |
 | Answer-quality runner | Runs a pack against a model (generation layer) and scores it | Planned: minimal version and a level-1 public sample before M0b (M0a, PR 12) |
 | Retrieval evaluation and embedding benchmark | Scores the search layer; measures embedding models' speed and quality | Planned (M2) |
 | Load test | Two or three simultaneous visitors against the running service | Planned (M6) |
@@ -17,7 +17,8 @@ Two different things live here: the **tools' own tests**, which check that the t
 
 | What | Needs | Where | When | How |
 | --- | --- | --- | --- | --- |
-| Tools' tests (for example `bench/tests/`) | Nothing: fakes only (the benchmark tests start a fake model server on 127.0.0.1) | Your computer, CI (`python` job) | Every `uv run pytest` and `scripts/check.sh`; every PR | `uv run pytest evals/bench/tests` |
+| Tools' tests (`bench/tests/`, `packs/tests/`) | Nothing: fakes only (the benchmark tests start a fake model server on 127.0.0.1; the pack tests use temporary packs) | Your computer, CI (`python` job) | Every `uv run pytest` and `scripts/check.sh`; every PR | `uv run pytest evals/bench/tests evals/packs/tests` |
+| Reviewing a pack | You, reading it | Your computer | Before any model may use a new or changed pack | [Review workflow](packs/README.md#reviewing-a-pack) |
 | Benchmark | A real model server (Ollama) | Your computer (to check the tool and settings, and rank models roughly); the server (the numbers that decide) | By hand, when choosing or changing a model | [Benchmark runbook](../docs/runbooks/benchmark.md) |
 | Answer-quality and retrieval evaluations *(planned)* | A real model; approved packs; optionally Claude Code as a judge | Your computer, the server | By hand, before choosing a model or publishing a model, prompt or document change | Described when the runner arrives |
 | Load test *(planned)* | The running service on the server | The staging server | By hand, before a release | Defined in M6 |

@@ -8,7 +8,7 @@ Early setup (milestone M0). Nothing runs yet: the repository currently holds its
 
 ## Configuration
 
-All settings and their default values are in [`.env.example`](.env.example), grouped by section (model server, latency targets, assistant API, secrets, benchmark tool). The code has no built-in defaults: a missing setting stops the program with a message naming it.
+All settings and their default values are in [`.env.example`](.env.example), grouped by section (model server, latency targets, assistant API, secrets, benchmark tool, evaluation packs). The code has no built-in defaults: a missing setting stops the program with a message naming it.
 
 Copy the file to `.env` (never committed), adjust the values for your machine, and run tools with `uv run --env-file .env …`. Secrets stay empty in `.env.example`; set them only in `.env` or the server's environment.
 
@@ -35,7 +35,7 @@ This section is the entry point for every kind of test; each links to its detail
 | --- | --- | --- | --- | --- |
 | Static checks | Style, likely bugs, security rules, docstrings (ruff); types (mypy) | Your computer, CI | Before each push; every PR | [CI process](docs/ci-process.md#31-lint-format-types-tests-python) |
 | File checks | Secrets, keys, forbidden files, file hygiene (git hooks) | Your computer, CI | Each commit; every PR | [pre-commit](docs/pre-commit.md) |
-| Unit tests | Each part alone, with a **fake model** (no real model, no network) | Your computer, CI | Before each push; every PR | Per part: [benchmark tool](evals/README.md#where-and-when-each-part-runs); API *(M1)* |
+| Unit tests | Each part alone, with a **fake model** (no real model, no network) | Your computer, CI | Before each push; every PR | Per part: [benchmark tool and evaluation packs](evals/README.md#where-and-when-each-part-runs); API *(M1)* |
 | Contract tests *(planned, M0a/M1)* | The API matches its published contract (OpenAPI) | Your computer, CI | Every PR | `apps/api` *(M1)* |
 | Integration tests *(planned, M1)* | The API with its database and vector store, fake model | Your computer (Docker), CI | Every PR | `apps/api` *(M1)* |
 | Frontend tests *(planned, M3/M4)* | Chat widget and admin UI | Your computer, CI | Every PR | `packages/widget`, `apps/admin` |

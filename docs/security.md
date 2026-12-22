@@ -26,6 +26,7 @@ Every security measure of this repository in one place: what it protects against
 | On every PR | CI checks | Mistakes and known flaws reaching `main`, also when local hooks were skipped | [Section 3](#3-ci-checks) |
 | Over time | Dependabot proposals | Pinned versions going stale while flaws are published | [Section 6](#6-pinned-versions-and-how-they-are-updated) |
 | On GitHub | Branch protection, secret scanning, private vulnerability reporting | Unreviewed changes; secrets pushed despite the hooks; public disclosure of flaws | [Section 5](#5-github-settings) |
+| Evaluation data | Vetting gate: quarantine, safe display (hidden and control characters written out), approval by fingerprint, use of approved packs only, checked in CI for tracked packs | Prompt injection or hidden text in downloaded or generated data reaching a model; terminal escape sequences in displayed text | [ADR 0002, section 5](adr/0002-evaluation-strategy.md#5-human-vetting-gate), [evals/packs](../evals/packs/README.md) |
 | Each milestone | Security verification by a session that did not write the code | Blind spots of the author | [Section 9](#9-milestone-security-reviews) |
 
 ## 2. Before a commit
@@ -116,7 +117,7 @@ The repository is public, so anyone can open a pull request and trigger CI. The 
 | --- | --- | --- |
 | Python libraries and developer tools | `uv.lock` (exact versions and hashes) | Dependabot (`uv`), one week after a release |
 | GitHub Actions | Commit hashes in `ci.yml` | Dependabot (`github-actions`), one week after a release |
-| uv (0.14.x; CI uses 0.14.0) | `required-version` in `pyproject.toml`, `uv_build` in `apps/api/pyproject.toml` (same range), `UV_VERSION` and `UV_SHA256` in `ci.yml` | By hand, all together, in their own PR |
+| uv (0.14.x; CI uses 0.14.0) | `required-version` in `pyproject.toml`, `uv_build` in the `pyproject.toml` of every workspace member (`apps/api`, `evals/bench`, `evals/packs`; same range), `UV_VERSION` and `UV_SHA256` in `ci.yml` | By hand, all together, in their own PR |
 | gitleaks in CI | Version and checksum in `ci.yml` | By hand, from the release's checksums file |
 | semgrep and trivy images | Digests in `ci.yml` | By hand, from the image registry |
 | Git hooks | Commit hashes in `.pre-commit-config.yaml` | By hand: `uv run pre-commit autoupdate --freeze` |
