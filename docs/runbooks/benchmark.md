@@ -47,10 +47,11 @@ It also records total time, prompt and answer token counts, how many runs contai
 
    Between two benchmarks of different models, unload the previous one the same way.
 4. **Settings file:** `cp .env.example .env` (once), then set `BENCH_MODEL` to the variant name and `LLM_BASE_URL` to where Ollama listens.
-5. **Thinking models** (qwen3.5 and gemma4 among the candidates) think before answering, which delays the first word. The hidden thinking counts towards `BENCH_MAX_TOKENS`; if it uses up the limit before the answer starts, the run fails with `no visible answer` (the visitor would see nothing). Switch the thinking step off: a model that only answers in time while thinking is too slow for the assistant anyway.
+5. **Thinking models** (qwen3.5 and gemma4 among the candidates) think before answering, which delays the first word. The hidden thinking counts towards `BENCH_MAX_TOKENS`; if it uses up the limit before the answer starts, the run fails with `no visible answer` (the visitor would see nothing). The thinking step is therefore **switched off by default**: a model that only answers in time while thinking is too slow for the assistant anyway.
 
-   - In `.env`, **with the single quotes**: `BENCH_EXTRA_BODY='{"reasoning_effort":"none"}'`. Without them, `uv run --env-file` removes the double quotes (it reads values like a shell), and the tool stops with "not valid JSON".
-   - For one run: `--extra-body '{"reasoning_effort":"none"}'`.
+   - The default in `.env.example` (copied to your `.env`) is `BENCH_EXTRA_BODY='{"reasoning_effort":"none"}'`. If you edit it, **keep the single quotes**: without them, `uv run --env-file` removes the double quotes (it reads values like a shell), and the tool stops with "not valid JSON".
+   - To measure a model **with** its thinking on, set `BENCH_EXTRA_BODY=` (empty) in `.env`, or pass `--extra-body ''` for one run.
+   - A `.env` copied before this default existed still has the old empty value: update that line.
 
    Sending this switch to a model that does not think does no harm. The summary's "Thinking runs" column shows how many runs still thought; it should be 0.
 
