@@ -29,7 +29,8 @@ M1 can be built against a fake model before M0b, but is not ready to deploy unti
 | 4 | Automatic checks on GitHub (CI) | Merged |
 | 5 | Benchmark tool and test structure | Merged |
 | 6 | Evaluation strategy (ADR 0002) | Merged |
-| 7 | Benchmark: thinking switched off by default | In review |
+| 7 | Benchmark: thinking switched off by default | Merged |
+| PR_licencing | Licensing: AGPL-3.0-only for the platform (also under a commercial licence), MIT for the widget and the contract, Contributor License Agreement | In review |
 | 8 | Evaluation packs: format, level-0 smoke pack, review and approval tool | Planned |
 | 9 | Contract v0 (ADR 0003) | Planned |
 | 10 | Assistant settings file (ADR 0004) | Planned |

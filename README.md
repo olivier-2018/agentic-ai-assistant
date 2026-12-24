@@ -99,8 +99,17 @@ It installs the locked versions, then runs lint, format check, strict types, the
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, commands, the PR workflow and the security rules.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, commands, the PR workflow and the security rules. Contributions from others are merged after their author signs the [Contributor License Agreement](CLA.md).
+
+## Commercial support
+
+Integration help, custom development (including on the MIT-licensed widget and contract), RAG customisation, support subscriptions, training, and a commercial licence for the platform: see [LICENSING.md](LICENSING.md#commercial-services). To get in touch, start with the pinned Discussions post [How to make a commercial enquiry](https://github.com/olivier-2018/agentic-ai-assistant/discussions/9).
 
 ## License
 
-[MIT](LICENSE)
+Open source, in two parts ([LICENSING.md](LICENSING.md)):
+
+- the platform: [GNU AGPL-3.0-only](LICENSE), also available under a commercial licence;
+- the chat widget and the API contract: [MIT](packages/widget/LICENSE).
+
+Copyright (C) 2026 olivier-2018. Versions published before this licensing was introduced remain available under the MIT licence.

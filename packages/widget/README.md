@@ -2,7 +2,9 @@
 
 `<assistant-chat>`: a framework-agnostic Web Component (Shadow DOM, styled through CSS variables) that any website can embed, plus a thin React wrapper for React sites such as the portfolio.
 
-**Status:** placeholder. Built in milestone M2, together with the portfolio integration. No JavaScript libraries are added until then.
+**Status:** placeholder. Built in milestone M3, together with the portfolio integration. No JavaScript libraries are added until then.
+
+**Licence:** MIT ([LICENSE](LICENSE)), unlike the server (AGPL-3.0-only): any website may embed the widget without obligations. Commercial integration help and custom work: [LICENSING.md](../../LICENSING.md#commercial-services).
 
 ## What it will do
 

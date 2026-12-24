@@ -29,5 +29,6 @@ Two different things live here: the **tools' own tests**, which check that the t
 - **Nothing unreviewed reaches a model.** Downloaded or generated data waits in quarantine until the owner has reviewed and approved it ([ADR 0002, section 5](../docs/adr/0002-evaluation-strategy.md#5-human-vetting-gate)).
 - **Public material only in this repository.** Private evaluation packs (level 3) live outside it. No recorded visitor conversations, and no personal data sent to an external model.
 - **Dataset licences are respected:** public datasets are downloaded at run time and checked against a recorded checksum; copies are committed only when the licence allows and the sample is small.
+- **Licence of the packs:** evaluation packs committed to this repository fall under the repository's licence (AGPL-3.0-only, [LICENSING.md](../LICENSING.md)). Private packs are not part of the repository and are not covered.
 - **No server details in tracked results.** Outputs go to `evals/bench/results/` and `evals/results/`, which git ignores; only summaries without hostnames or addresses go into ADRs.
 - Speed measured on a development computer does not predict production; model choices are made from measurements on the production server.
