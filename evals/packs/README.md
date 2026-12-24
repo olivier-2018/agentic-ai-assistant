@@ -29,6 +29,75 @@ A folder with exactly three files (any other file is refused):
 
 Evidence is a quote, not a passage number, so it stays valid whatever passage size the retrieval uses.
 
+## How it works
+
+### The approval process, and which module does each step
+
+```mermaid
+flowchart LR
+    src["Downloaded or<br/>generated pack"] --> inc
+    subgraph quarantine["_incoming/ : quarantine, never usable"]
+        inc["pack folder"]
+    end
+    inc -- "validate<br/>(model)" --> val{"valid?"}
+    val -- "no" --> fix["problems listed<br/>(escaped)"]
+    val -- "yes" --> show["show<br/>(display)"]
+    show --> appr["approve<br/>(cli + display + approval)"]
+    appr -- "you type yes" --> rec[("approvals.json or<br/>private/approvals.json")]
+    appr -- "you move it<br/>(manual mv)" --> dest["data/ (public)<br/>or private/"]
+    dest -- "check<br/>(approval)" --> use["usable by runners"]
+    rec -. "fingerprint<br/>must match" .-> use
+```
+
+1. A new pack lands in `_incoming/`, where nothing can use it.
+2. **validate** (`model.read_pack`): reads each file once, checks structure and safety limits, and computes the fingerprint from the same bytes.
+3. **show** (`display.render`): prints the pack as safe text, with flags.
+4. **approve** (`cli`): prints the same safe listing from a single read, waits for your `yes` at a terminal, and has `approval.record_approval` store the fingerprint.
+5. You **move** the folder out of quarantine (manual: see [Reviewing a pack](#reviewing-a-pack), step 3).
+6. **check** (`approval.load_approved_pack`): the only way a runner opens a pack. It reads the pack again and refuses it unless its fingerprint is approved and it is outside `_incoming/`.
+
+### How the modules depend on each other
+
+```mermaid
+flowchart TB
+    cli["cli.py<br/>validate, show, approve, check;<br/>reads the budget settings;<br/>escapes every message"]
+    model["model.py<br/>pack format, validation,<br/>fingerprint (read once)"]
+    display["display.py<br/>escape, flags, render<br/>(safe text only)"]
+    approval["approval.py<br/>approvals files, location rules,<br/>load_approved_pack"]
+    runner["runners (PR 12 and later)"]
+    cli --> model
+    cli --> display
+    cli --> approval
+    display --> model
+    approval --> model
+    runner --> approval
+```
+
+`model` knows nothing about display or approval; `display` and `approval` build on `model`'s validated `Pack`; `cli` combines them. Runners use only `approval.load_approved_pack`, never the files directly.
+
+### Showing pack text safely
+
+Pack text is untrusted: it can hide invisible characters, change the text direction, or carry escape sequences that a terminal would obey. So **pack text is never printed directly**; it always goes through `display`:
+
+| Function | Use it for |
+| --- | --- |
+| `display.escape(text)` | Any single piece of pack text: writes out every hidden, direction-changing or control character by name, for example `[U+200B ZERO WIDTH SPACE]` or `[U+001B …]` for the escape character |
+| `display.flags(text)` | Reasons to look closely at a text (instruction-like phrases, web addresses, code, random-looking strings, mixed alphabets, stacked marks, length) |
+| `display.render(pack)` | The whole pack as the reviewer sees it in `show` and `approve`: every field escaped, flags per item, a summary at the end |
+
+From your own code (for example a runner printing a question or a model's answer about a pack):
+
+```python
+from eval_packs.approval import load_approved_pack
+from eval_packs.display import escape
+
+pack = load_approved_pack(path)          # refuses unapproved or changed packs
+for item in pack.items:
+    print(f"{item.id}: {escape(item.question)}")   # never print(item.question)
+```
+
+The review tool does the same for its own messages: `cli` passes every error through `escape`, and writes line breaks out, so each message stays on one line.
+
 ## Reviewing a pack
 
 Run from the repository root:
