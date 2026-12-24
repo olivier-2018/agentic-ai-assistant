@@ -134,6 +134,35 @@ def test_a_generated_pack_names_its_generator_and_others_do_not(make_pack: Make)
     )
 
 
+@pytest.mark.parametrize(
+    ("meta", "problem"),
+    [
+        ({"level": 0, "origin": "public-dataset"}, "a level-0 pack has origin hand-written"),
+        ({"level": 1, "origin": "hand-written"}, "a level-1 pack has origin public-dataset"),
+        ({"level": 2, "origin": "hand-written"}, "a level-2 pack has origin generated"),
+        ({"level": 3, "private": False}, "a level-3 pack is private"),
+    ],
+)
+def test_the_level_must_match_how_the_pack_was_made(
+    make_pack: Make, meta: dict[str, Any], problem: str
+) -> None:
+    assert any(problem in p for p in problems_of(make_pack(meta=meta)))
+
+
+@pytest.mark.parametrize(
+    "meta",
+    [
+        {"level": 0, "origin": "hand-written"},
+        {"level": 1, "origin": "public-dataset"},
+        {"level": 2, "origin": "generated", "generator": "some-model"},
+        {"level": 3, "private": True, "origin": "hand-written"},
+        {"level": 3, "private": True, "origin": "generated", "generator": "some-model"},
+    ],
+)
+def test_levels_that_match_their_origin_are_accepted(make_pack: Make, meta: dict[str, Any]) -> None:
+    assert read_pack(make_pack(meta=meta)).meta.level == meta["level"]
+
+
 def test_reports_every_problem_at_once(make_pack: Make) -> None:
     found = problems_of(make_pack(meta={"level": 9}, items=[answer_item(behaviour="maybe")]))
     assert any("level must be one of" in p for p in found)
