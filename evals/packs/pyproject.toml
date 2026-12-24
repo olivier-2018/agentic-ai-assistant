@@ -13,6 +13,8 @@ name = "eval-packs"
 version = "0.0.0"
 description = "Evaluation packs: format, validation, and the review and approval tool."
 readme = "README.md"
+# Standard licence identifier (SPDX); see LICENSING.md at the repository root.
+license = "AGPL-3.0-only"
 requires-python = ">=3.12,<3.13"
 dependencies = []
 

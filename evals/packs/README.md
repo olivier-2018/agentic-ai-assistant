@@ -4,6 +4,8 @@ Evaluation packs are the data that answer quality and retrieval are measured on,
 
 Uses only the Python standard library. Settings (only for approving generated packs): section 6 of the root [`.env.example`](../../.env.example).
 
+**Licence:** the tool and the packs in `data/` fall under the repository's licence (AGPL-3.0-only, [LICENSING.md](../../LICENSING.md)); a public pack's `licence` field says so ("Same as the repository (see LICENSE)"), so a later licence change never changes its fingerprint. Private packs are not part of the repository and are not covered: their owner sets their `licence` field.
+
 ## Layout
 
 | Path | Contents | In git |
