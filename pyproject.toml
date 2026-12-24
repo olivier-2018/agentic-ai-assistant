@@ -6,7 +6,7 @@
 # tools (git hooks, linter, type checker, test runner) and their settings.
 # It is not a package and ships no code.
 # Must not: hold the assistant's runtime libraries. Those belong to the
-# workspace members (apps/api, evals/bench), each with its own pyproject.toml.
+# workspace members (apps/api, evals/bench, evals/packs), each with its own pyproject.toml.
 # See CONTRIBUTING.md for the commands.
 
 [project]
@@ -28,6 +28,7 @@ dev = [
     # The workspace members, installed in editable mode so tests and the type
     # checker see the current source.
     "assistant-api",
+    "eval-packs",
     "llm-bench",
     "mypy>=2.5.0",
     "pip-audit>=2.10.1",
@@ -41,24 +42,30 @@ dev = [
 # The root is a container for tools, not an installable package.
 package = false
 # Every machine, CI and Dependabot use a uv 0.14.x: any other version fails
-# with a clear message. The same range is required for uv_build in
-# apps/api/pyproject.toml, so uv builds the package with its built-in backend
-# and downloads nothing. A range rather than one exact version, so Dependabot's
-# own uv can still update the lock file. Move both ranges together.
+# with a clear message. The same range is required for uv_build in every
+# member's pyproject.toml (apps/api, evals/bench, evals/packs), so uv builds the
+# packages with its built-in backend and downloads nothing. A range rather than
+# one exact version, so Dependabot's own uv can still update the lock file.
+# Move all these ranges together.
 required-version = ">=0.14.0,<0.15"
 
 [tool.uv.workspace]
-members = ["apps/api", "evals/bench"]
+members = ["apps/api", "evals/bench", "evals/packs"]
 
 [tool.uv.sources]
 assistant-api = { workspace = true }
+eval-packs = { workspace = true }
 llm-bench = { workspace = true }
 
 # --- ruff: style, bugs, security and docstring rules ------------------------
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["apps/api/src", "apps/api/tests", "evals/bench/src", "evals/bench/tests"]
+src = [
+    "apps/api/src", "apps/api/tests",
+    "evals/bench/src", "evals/bench/tests",
+    "evals/packs/src", "evals/packs/tests",
+]
 
 [tool.ruff.lint]
 select = [
@@ -85,18 +92,23 @@ convention = "google"
 # its header docstring (D100).
 "apps/api/tests/**" = ["S101", "D103"]
 "evals/bench/tests/**" = ["S101", "D103"]
+"evals/packs/tests/**" = ["S101", "D103"]
 
 # --- mypy: strict type checking ---------------------------------------------
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["apps/api/src", "apps/api/tests", "evals/bench/src", "evals/bench/tests"]
-mypy_path = ["apps/api/src", "evals/bench/src", "evals/bench/tests"]
+files = [
+    "apps/api/src", "apps/api/tests",
+    "evals/bench/src", "evals/bench/tests",
+    "evals/packs/src", "evals/packs/tests",
+]
+mypy_path = ["apps/api/src", "evals/bench/src", "evals/bench/tests", "evals/packs/src"]
 warn_unreachable = true
 
 # --- pytest -----------------------------------------------------------------
 [tool.pytest.ini_options]
-testpaths = ["apps/api/tests", "evals/bench/tests"]
+testpaths = ["apps/api/tests", "evals/bench/tests", "evals/packs/tests"]
 # The benchmark tests import their shared fake server from conftest.py.
 pythonpath = ["evals/bench/tests"]
 # --strict-markers / --strict-config: typos in markers or settings fail
@@ -125,7 +137,7 @@ markers = [
 # --- coverage: which code lines the tests run (uv run pytest --cov) ---------
 [tool.coverage.run]
 # The packages' own code only, not the tests or installed libraries.
-source = ["apps/api/src", "evals/bench/src"]
+source = ["apps/api/src", "evals/bench/src", "evals/packs/src"]
 # Count both outcomes of every `if`, not only whether the line ran.
 branch = true
 

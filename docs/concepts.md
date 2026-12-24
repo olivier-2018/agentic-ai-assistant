@@ -111,3 +111,4 @@ How to run each kind: [README, "Tests and checks"](../README.md#tests-and-checks
 | LLM judge | A strong model asked to mark another model's free-text answers | Scores what simple checks cannot; recorded and checked against a person's marks |
 | Contamination | Test data that a model saw during training, so it answers from memory | Inflates scores on public datasets; countered with unanswerable questions and unseen documents |
 | Quarantine, vetting gate | Downloaded or generated data waits apart until a person has reviewed and approved it | No unreviewed text (which may hide prompt injection) reaches a model |
+| Fingerprint (SHA-256) | A short code computed from a file's exact bytes; one changed character gives a completely different code | An approval records a pack's fingerprint, so any change after approval is detected ([evals/packs](../evals/packs/README.md)) |

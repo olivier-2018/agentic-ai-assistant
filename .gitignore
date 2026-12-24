@@ -69,6 +69,12 @@ node_modules/
 evals/bench/results/
 evals/results/
 
+# --- Evaluation packs not for the repository (ADR 0002, section 5) ---
+# Quarantine: downloaded or generated packs waiting for review.
+evals/packs/_incoming/
+# Private packs (level 3) and their approvals.
+evals/packs/private/
+
 # --- Logs and local databases ---
 *.log
 *.sqlite

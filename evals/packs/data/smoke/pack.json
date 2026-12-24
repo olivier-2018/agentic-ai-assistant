@@ -1,0 +1,11 @@
+{
+  "id": "smoke",
+  "version": "1",
+  "level": 0,
+  "description": "Smoke test: three short invented documents about a fictional bakery, and 20 items covering the four behaviours (answer, abstain, decline, refuse). Proves the evaluation pipeline works end to end.",
+  "source": "Invented for this repository. The bakery, the town, the street and the people do not exist, so no model can know the answers from its training.",
+  "licence": "Same as the repository (see LICENSE)",
+  "private": false,
+  "origin": "hand-written",
+  "generator": null
+}
