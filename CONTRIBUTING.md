@@ -2,6 +2,19 @@
 
 How changes are made and reviewed in this repository. These rules apply to every pull request (PR), whoever wrote the change.
 
+## Contributor License Agreement (CLA)
+
+The platform is offered under the AGPL and under a commercial licence, and the widget and the contract under MIT ([LICENSING.md](LICENSING.md)). Offering both requires one copyright holder for all the code, so **a contribution from anyone other than the repository owner is merged only after its author has signed the [CLA](CLA.md)**. It assigns the copyright of the contribution to the owner, keeps the author's right to use their own work, and commits the owner to keep contributions available as open source.
+
+To sign, read [CLA.md](CLA.md), then post this sentence as a comment on your pull request, from the GitHub account that made the commits:
+
+> I have read the CLA in CLA.md (version 1.0) and I hereby agree to it for this and all my future contributions to this project.
+
+- One signature covers all your later contributions, until the CLA's version changes.
+- Contributing on behalf of an employer or another organisation: ask first (see [LICENSING.md](LICENSING.md#contact)); the organisation may need to sign.
+- Not needed for: the repository owner's own commits, and automated dependency updates by Dependabot (version numbers only).
+- A pull request whose author has not signed is not merged. Opening issues and discussing needs no signature.
+
 ## Setup
 
 Requirements: Python 3.12 and [uv](https://docs.astral.sh/uv/). Node.js and pnpm are added when the JavaScript parts start.

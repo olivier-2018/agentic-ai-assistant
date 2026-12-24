@@ -14,6 +14,8 @@ name = "agentic-ai-assistant"
 version = "0.0.0"
 description = "Self-hosted, extensible AI assistant platform (workspace root, developer tools only)."
 readme = "README.md"
+# Standard licence identifier (SPDX); which licence covers which part: LICENSING.md.
+license = "AGPL-3.0-only"
 authors = [
     { name = "olivier-2018", email = "80416841+olivier-2018@users.noreply.github.com" }
 ]
