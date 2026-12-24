@@ -91,9 +91,9 @@ From your own code (for example a runner printing a question or a model's answer
 from eval_packs.approval import load_approved_pack
 from eval_packs.display import escape
 
-pack = load_approved_pack(path)          # refuses unapproved or changed packs
+pack = load_approved_pack(path)  # refuses unapproved or changed packs
 for item in pack.items:
-    print(f"{item.id}: {escape(item.question)}")   # never print(item.question)
+    print(f"{item.id}: {escape(item.question)}")  # never print(item.question)
 ```
 
 The review tool does the same for its own messages: `cli` passes every error through `escape`, and writes line breaks out, so each message stays on one line.
