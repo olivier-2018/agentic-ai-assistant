@@ -86,6 +86,10 @@ A glossary of the terms used in this repository, each with what it is and why it
 | CI (continuous integration) | Checks that run automatically on every pull request | Same checks for everyone |
 | pre-commit, gitleaks | A tool that runs checks before each commit; a secret scanner | See [pre-commit.md](pre-commit.md) |
 | uv | A tool that installs Python and its libraries from a lock file | One environment and one lock file for the repository |
+| AGPL-3.0 | An open-source licence: anyone may use and change the software, but whoever distributes it or runs a modified version as a network service must publish its source | The platform's licence: closed hosted copies are not allowed ([LICENSING.md](../LICENSING.md)) |
+| MIT licence | A permissive open-source licence: any use, including closed and commercial, keeping the copyright notice | The widget's and the contract's licence, so anyone can embed or build on them |
+| Dual licensing | The same code offered under two licences, the user choosing: here the AGPL, or a paid commercial licence without its obligations | Allows commercial use without the AGPL while staying open source |
+| CLA (Contributor License Agreement) | An agreement contributors sign before their code is merged; here it assigns the copyright to the owner | Keeps one copyright holder, which dual licensing requires ([CLA.md](../CLA.md)) |
 
 ## Testing
 

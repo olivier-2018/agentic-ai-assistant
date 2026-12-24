@@ -13,6 +13,8 @@ name = "assistant-api"
 version = "0.0.0"
 description = "Assistant API: chat and admin endpoints, orchestration, recording and limits."
 readme = "README.md"
+# Standard licence identifier (SPDX); see LICENSING.md at the repository root.
+license = "AGPL-3.0-only"
 requires-python = ">=3.12,<3.13"
 # Runtime libraries arrive with the features that need them (FastAPI with the
 # contract, LangGraph with the runtime core), each justified in its own PR.
