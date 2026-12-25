@@ -30,7 +30,14 @@ dev = [
     "assistant-api",
     "eval-packs",
     "llm-bench",
+    # Tests only (ADR 0003): httpx2 runs FastAPI's in-process test client
+    # (Starlette 1.x uses it and calls plain httpx deprecated for this; httpx2
+    # is maintained by the pydantic team); openapi-spec-validator checks
+    # packages/contract/openapi.json against the OpenAPI specification.
+    # Neither is shipped with the server.
+    "httpx2>=2.18.2",
     "mypy>=2.5.0",
+    "openapi-spec-validator>=0.9.0",
     "pip-audit>=2.10.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
