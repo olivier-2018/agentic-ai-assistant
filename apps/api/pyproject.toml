@@ -16,9 +16,15 @@ readme = "README.md"
 # Standard licence identifier (SPDX); see LICENSING.md at the repository root.
 license = "AGPL-3.0-only"
 requires-python = ">=3.12,<3.13"
-# Runtime libraries arrive with the features that need them (FastAPI with the
-# contract, LangGraph with the runtime core), each justified in its own PR.
-dependencies = []
+# Runtime libraries arrive with the features that need them, each justified in
+# the PR that adds it (LangGraph comes with the runtime core in M1).
+# The minimum is the latest release when added; uv.lock holds the exact version.
+dependencies = [
+    # FastAPI declares the endpoints and generates packages/contract/openapi.json
+    # from the pydantic models (ADR 0003). The plain package, not
+    # "fastapi[standard]": no server program or other extras until M1 needs them.
+    "fastapi>=0.168.4",
+]
 
 [build-system]
 # The same range as `required-version` in the root pyproject.toml, so uv uses

@@ -30,7 +30,12 @@ dev = [
     "assistant-api",
     "eval-packs",
     "llm-bench",
+    # Tests only (ADR 0003): httpx runs FastAPI's in-process test client;
+    # openapi-spec-validator checks packages/contract/openapi.json against the
+    # OpenAPI specification. Neither is shipped with the server.
+    "httpx>=0.29.0",
     "mypy>=2.5.0",
+    "openapi-spec-validator>=0.9.0",
     "pip-audit>=2.10.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
