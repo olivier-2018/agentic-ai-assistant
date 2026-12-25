@@ -1,0 +1,1484 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Assistant API",
+    "summary": "Public API of the self-hosted assistant platform.",
+    "description": "Contract version 0: it may still change until the portfolio adopts it. Generated from the server code; do not edit. Plain-language guide: docs/contract.md.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/assistants/{assistant_id}/chat": {
+      "post": {
+        "summary": "Send one message and receive the answer as a stream",
+        "description": "Stream the answer to one message (version 0: not implemented).",
+        "operationId": "chat",
+        "security": [
+          {
+            "serviceKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "assistant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,31}$",
+              "description": "The assistant, for example `portfolio`. An unknown id gives 404.",
+              "title": "Assistant Id"
+            },
+            "description": "The assistant, for example `portfolio`. An unknown id gives 404."
+          },
+          {
+            "$ref": "#/components/parameters/X-Request-Id"
+          },
+          {
+            "$ref": "#/components/parameters/X-Client-IP"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A `text/event-stream`. Read it with `fetch` (EventSource cannot send a body or headers). Closing the stream stops the answer.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatStreamEvent"
+                }
+              }
+            },
+            "headers": {
+              "X-Accel-Buffering": {
+                "$ref": "#/components/headers/X-Accel-Buffering"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong service key (`unauthorized`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "403": {
+            "description": "Recording notice not accepted (`notice_not_accepted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown assistant or session (`assistant_not_found`, `session_not_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "409": {
+            "description": "This visitor already has an active session (`session_already_active`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "410": {
+            "description": "The session has ended (`session_ended`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 32 KiB (`request_too_large`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "422": {
+            "description": "The request is badly formed (`invalid_request`, `message_too_long`). This includes any query string, and a repeated `Authorization`, `X-Session-Id` or `X-Client-IP` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "429": {
+            "description": "Too many messages, or the assistant is busy (`rate_limited`, `busy`).",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure (`internal_error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet: contract version 0 (`not_implemented`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "503": {
+            "description": "All session places are taken, or the assistant is switched off (`capacity_reached`, `assistant_disabled`, `unavailable`).",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/assistants/{assistant_id}/session": {
+      "get": {
+        "summary": "Get the conversation so far",
+        "description": "Return the conversation of the session in `X-Session-Id` (version 0: not implemented).",
+        "operationId": "getSession",
+        "security": [
+          {
+            "serviceKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "assistant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,31}$",
+              "description": "The assistant, for example `portfolio`. An unknown id gives 404.",
+              "title": "Assistant Id"
+            },
+            "description": "The assistant, for example `portfolio`. An unknown id gives 404."
+          },
+          {
+            "name": "X-Session-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$",
+              "description": "The session id. A secret: whoever holds it can read the conversation. Never put it in a URL.",
+              "title": "X-Session-Id"
+            },
+            "description": "The session id. A secret: whoever holds it can read the conversation. Never put it in a URL."
+          },
+          {
+            "$ref": "#/components/parameters/X-Request-Id"
+          },
+          {
+            "$ref": "#/components/parameters/X-Client-IP"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionHistory"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong service key (`unauthorized`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown assistant or session (`assistant_not_found`, `session_not_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "410": {
+            "description": "The session has ended (`session_ended`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "422": {
+            "description": "The request is badly formed (`invalid_request`, `message_too_long`). This includes any query string, and a repeated `Authorization`, `X-Session-Id` or `X-Client-IP` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure (`internal_error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet: contract version 0 (`not_implemented`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "503": {
+            "description": "All session places are taken, or the assistant is switched off (`capacity_reached`, `assistant_disabled`, `unavailable`).",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/assistants/{assistant_id}/session/end": {
+      "post": {
+        "summary": "End the session and free its place; the record is kept",
+        "description": "End the session named in `X-Session-Id` (version 0: not implemented).",
+        "operationId": "endSession",
+        "security": [
+          {
+            "serviceKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "assistant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,31}$",
+              "description": "The assistant, for example `portfolio`. An unknown id gives 404.",
+              "title": "Assistant Id"
+            },
+            "description": "The assistant, for example `portfolio`. An unknown id gives 404."
+          },
+          {
+            "name": "X-Session-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$",
+              "description": "The session id. A secret: whoever holds it can read the conversation. Never put it in a URL.",
+              "title": "X-Session-Id"
+            },
+            "description": "The session id. A secret: whoever holds it can read the conversation. Never put it in a URL."
+          },
+          {
+            "$ref": "#/components/parameters/X-Request-Id"
+          },
+          {
+            "$ref": "#/components/parameters/X-Client-IP"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Ended. A later request with this session id gets 410.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong service key (`unauthorized`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown assistant or session (`assistant_not_found`, `session_not_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "410": {
+            "description": "The session has ended (`session_ended`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "422": {
+            "description": "The request is badly formed (`invalid_request`, `message_too_long`). This includes any query string, and a repeated `Authorization`, `X-Session-Id` or `X-Client-IP` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure (`internal_error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet: contract version 0 (`not_implemented`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "503": {
+            "description": "All session places are taken, or the assistant is switched off (`capacity_reached`, `assistant_disabled`, `unavailable`).",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/assistants/{assistant_id}/info": {
+      "get": {
+        "summary": "Public metadata of the assistant",
+        "description": "Return the assistant's name, welcome message and notice (version 0: not implemented).",
+        "operationId": "getInfo",
+        "security": [
+          {
+            "serviceKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "assistant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,31}$",
+              "description": "The assistant, for example `portfolio`. An unknown id gives 404.",
+              "title": "Assistant Id"
+            },
+            "description": "The assistant, for example `portfolio`. An unknown id gives 404."
+          },
+          {
+            "$ref": "#/components/parameters/X-Request-Id"
+          },
+          {
+            "$ref": "#/components/parameters/X-Client-IP"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantInfo"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong service key (`unauthorized`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown assistant or session (`assistant_not_found`, `session_not_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "422": {
+            "description": "The request is badly formed (`invalid_request`, `message_too_long`). This includes any query string, and a repeated `Authorization`, `X-Session-Id` or `X-Client-IP` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure (`internal_error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet: contract version 0 (`not_implemented`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "503": {
+            "description": "All session places are taken, or the assistant is switched off (`capacity_reached`, `assistant_disabled`, `unavailable`).",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health of the service",
+        "description": "Report whether the service works (version 0: not implemented).",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "503": {
+            "description": "Not healthy (`status` is `unavailable`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "422": {
+            "description": "The request is badly formed (`invalid_request`, `message_too_long`). This includes any query string, and a repeated `Authorization`, `X-Session-Id` or `X-Client-IP` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure (`internal_error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet: contract version 0 (`not_implemented`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "serviceKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Request-Id"
+          }
+        ]
+      }
+    },
+    "/version": {
+      "get": {
+        "summary": "Versions in use",
+        "description": "Report the contract version and, to identified callers, more (version 0: not implemented).",
+        "operationId": "getVersion",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionInfo"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "422": {
+            "description": "The request is badly formed (`invalid_request`, `message_too_long`). This includes any query string, and a repeated `Authorization`, `X-Session-Id` or `X-Client-IP` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure (`internal_error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet: contract version 0 (`not_implemented`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "serviceKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Request-Id"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AssistantInfo": {
+        "properties": {
+          "assistant_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,31}$",
+            "title": "Assistant Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "welcome_message": {
+            "type": "string",
+            "title": "Welcome Message"
+          },
+          "locale": {
+            "type": "string",
+            "const": "en",
+            "title": "Locale"
+          },
+          "notice": {
+            "$ref": "#/components/schemas/Notice"
+          },
+          "retention_days": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Retention Days",
+            "description": "How many days conversations are kept."
+          },
+          "max_message_chars": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 1.0,
+            "title": "Max Message Chars",
+            "description": "This assistant's message limit, so a client can check before sending."
+          }
+        },
+        "type": "object",
+        "required": [
+          "assistant_id",
+          "display_name",
+          "welcome_message",
+          "locale",
+          "notice",
+          "retention_days",
+          "max_message_chars"
+        ],
+        "title": "AssistantInfo",
+        "description": "Public metadata of one assistant."
+      },
+      "ChatRequest": {
+        "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{43}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id",
+            "description": "Omitted on the first message: the server creates the session and sends its id in the `session` event. The session id is a secret: send it only here or in the `X-Session-Id` header, never in a URL."
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Message",
+            "description": "The new message only, at most 2000 characters (Unicode code points) as received; an assistant may set a lower limit (`max_message_chars` in its info). Control characters other than tab and line breaks are removed, and line breaks are written as `\\n`. What remains must contain at least one character that is not a space."
+          },
+          "locale": {
+            "type": "string",
+            "const": "en",
+            "title": "Locale",
+            "description": "The visitor's language."
+          },
+          "notice_ack_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Ack Version",
+            "description": "Version of the recording notice the visitor accepted. Required in standalone mode on a session's first message; without it the reply is 403."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "locale"
+        ],
+        "title": "ChatRequest",
+        "description": "One visitor message. The server keeps the conversation history."
+      },
+      "ChatStreamEvent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SessionEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TokenEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SourcesEvent"
+          },
+          {
+            "$ref": "#/components/schemas/DoneEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorEvent"
+          }
+        ],
+        "title": "ChatStreamEvent",
+        "description": "One event of the chat stream.\n\nOrder: `session`, then `token` events, then `sources` (optional), then `done`\nor `error`. Comment lines (starting with `:`) are keep-alive signals: ignore\nthem. Ignore unknown events. Streams are not resumed: after a dropped\nconnection, reload the conversation with getSession.",
+        "discriminator": {
+          "propertyName": "event",
+          "mapping": {
+            "done": "#/components/schemas/DoneEvent",
+            "error": "#/components/schemas/ErrorEvent",
+            "session": "#/components/schemas/SessionEvent",
+            "sources": "#/components/schemas/SourcesEvent",
+            "token": "#/components/schemas/TokenEvent"
+          }
+        }
+      },
+      "DoneEvent": {
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "done",
+            "title": "Event"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DoneEventData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event",
+          "data"
+        ],
+        "title": "DoneEvent",
+        "description": "Last event on success."
+      },
+      "DoneEventData": {
+        "properties": {
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Input Tokens"
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Output Tokens"
+          },
+          "first_token_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "First Token Ms",
+            "description": "Milliseconds until the first token."
+          },
+          "total_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Ms",
+            "description": "Milliseconds until the end of the answer."
+          }
+        },
+        "type": "object",
+        "required": [
+          "input_tokens",
+          "output_tokens",
+          "first_token_ms",
+          "total_ms"
+        ],
+        "title": "DoneEventData",
+        "description": "Data of the `done` event."
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Machine-readable reason. Documented values: unauthorized, notice_not_accepted, assistant_not_found, session_not_found, not_found, method_not_allowed, session_already_active, session_ended, request_too_large, invalid_request, message_too_long, rate_limited, busy, internal_error, not_implemented, capacity_reached, assistant_disabled, unavailable. New codes may be added: handle an unknown code by its HTTP status."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "A short readable sentence. Never echoes the request."
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Request Id",
+            "description": "The request's `X-Request-Id`."
+          },
+          "retry_after": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After",
+            "description": "Seconds to wait before retrying, when waiting helps."
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "request_id"
+        ],
+        "title": "ErrorBody",
+        "description": "The one error format, used by every error reply and by the `error` stream event."
+      },
+      "ErrorEvent": {
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "error",
+            "title": "Event"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event",
+          "data"
+        ],
+        "title": "ErrorEvent",
+        "description": "Last event, instead of `done`, when the answer fails after the stream started."
+      },
+      "HealthStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HealthStatus",
+        "description": "Overall health. More detail may be added later for identified callers."
+      },
+      "Notice": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,32}$",
+            "title": "Version",
+            "description": "Send this as `notice_ack_version` once accepted."
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "The notice text."
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "text"
+        ],
+        "title": "Notice",
+        "description": "The recording notice shown to visitors."
+      },
+      "SessionEvent": {
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "session",
+            "title": "Event"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SessionEventData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event",
+          "data"
+        ],
+        "title": "SessionEvent",
+        "description": "First event, exactly once."
+      },
+      "SessionEventData": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "title": "Session Id",
+            "description": "The session id, new or existing. Keep it secret."
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id"
+        ],
+        "title": "SessionEventData",
+        "description": "Data of the `session` event."
+      },
+      "SessionHistory": {
+        "properties": {
+          "assistant_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,31}$",
+            "title": "Assistant Id"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/Turn"
+            },
+            "type": "array",
+            "title": "Turns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assistant_id",
+          "turns"
+        ],
+        "title": "SessionHistory",
+        "description": "The conversation so far, oldest message first. The session id is not echoed back."
+      },
+      "Source": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Title",
+            "description": "Title of the document."
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^https://[^\\s\\x00-\\x1f\\x7f\\x22\\x27<>\\\\^`{|}]+$",
+            "title": "Url",
+            "description": "Link to the document; always https."
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "Source",
+        "description": "A document passage the answer was based on."
+      },
+      "SourcesEvent": {
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "sources",
+            "title": "Event"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SourcesEventData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event",
+          "data"
+        ],
+        "title": "SourcesEvent",
+        "description": "At most once, after the answer, if documents were used."
+      },
+      "SourcesEventData": {
+        "properties": {
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sources"
+        ],
+        "title": "SourcesEventData",
+        "description": "Data of the `sources` event."
+      },
+      "TokenEvent": {
+        "properties": {
+          "event": {
+            "type": "string",
+            "const": "token",
+            "title": "Event"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TokenEventData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event",
+          "data"
+        ],
+        "title": "TokenEvent",
+        "description": "Repeated while the answer is written."
+      },
+      "TokenEventData": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "The next piece of the answer."
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "TokenEventData",
+        "description": "Data of the `token` event."
+      },
+      "Turn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "description": "Who wrote it."
+          },
+          "content": {
+            "type": "string",
+            "title": "Content",
+            "description": "The text of the message."
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Source"
+                },
+                "type": "array",
+                "maxItems": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources",
+            "description": "Passages an assistant answer was based on, if any."
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "Turn",
+        "description": "One message of the conversation."
+      },
+      "VersionInfo": {
+        "properties": {
+          "contract": {
+            "type": "string",
+            "title": "Contract",
+            "description": "The contract version (`info.version` of this document)."
+          },
+          "build": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build",
+            "description": "Code version. Identified callers only."
+          },
+          "assistant_config_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assistant Config Version",
+            "description": "Assistant settings version. Identified callers only."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "Model in use. Identified callers only."
+          }
+        },
+        "type": "object",
+        "required": [
+          "contract"
+        ],
+        "title": "VersionInfo",
+        "description": "Which versions are running. Fields other than `contract` are for identified callers only."
+      }
+    },
+    "securitySchemes": {
+      "serviceKey": {
+        "type": "http",
+        "description": "Required on every `/v1` request in portfolio mode; not used in standalone mode. Never accepted for the admin API.",
+        "scheme": "bearer"
+      }
+    },
+    "headers": {
+      "X-Request-Id": {
+        "description": "The request's id: the client's value if it was valid, otherwise a new one.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        }
+      },
+      "Retry-After": {
+        "description": "Seconds to wait before retrying; the same number as `retry_after`.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "X-Accel-Buffering": {
+        "description": "Tells nginx-based proxies to pass each event on at once.",
+        "schema": {
+          "type": "string",
+          "const": "no"
+        }
+      }
+    },
+    "parameters": {
+      "X-Request-Id": {
+        "name": "X-Request-Id",
+        "in": "header",
+        "required": false,
+        "description": "Joins logs and traces across services. Kept only if it is a UUID in lowercase; any other value is replaced, never refused. Every reply carries the id used.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-Client-IP": {
+        "name": "X-Client-IP",
+        "in": "header",
+        "required": false,
+        "description": "Portfolio mode only: the visitor's address, sent by the portfolio backend. Believed only with a valid service key from a trusted sender; missing or malformed with a valid key, the request is refused. Ignored in standalone mode.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
