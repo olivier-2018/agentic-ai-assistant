@@ -2,13 +2,14 @@
 
 Python 3.12 application: the chat API (answers streamed as Server-Sent Events), the private admin API, the LangGraph orchestration of each assistant, session recording to PostgreSQL, visitor limits and guardrails. See [docs/architecture.md](../../docs/architecture.md).
 
-**Status:** empty package (`assistant_api`) with one test. Features arrive from milestone M0 PR 9 (contract) and M1 (runtime core).
+**Status:** the contract, version 0 ([ADR 0003](../../docs/adr/0003-api-contract-v0.md)): every public endpoint is declared and checks its request, then answers 501 `not_implemented`. Behaviour arrives in milestone M1 (runtime core). There is no server program yet.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
 | `src/assistant_api/` | The package. `py.typed` marks it as typed for mypy |
+| `src/assistant_api/contract/` | The public contract: data descriptions (`models.py`), the error format (`errors.py`), request ids (`request_id.py`), the rules checked on every request (`edge.py`), the endpoint declarations (`app.py`) and the builder of `packages/contract/openapi.json` (`openapi.py`; run with `uv run python -m assistant_api.contract export`) |
 | `tests/` | Tests, named as behaviours; they use a fake model, never a real one |
 | `pyproject.toml` | Package metadata and runtime libraries only |
 

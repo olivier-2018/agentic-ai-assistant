@@ -31,8 +31,8 @@ M1 can be built against a fake model before M0b, but is not ready to deploy unti
 | 6 | Evaluation strategy (ADR 0002) | Merged |
 | 7 | Benchmark: thinking switched off by default | Merged |
 | PR_licencing | Licensing: AGPL-3.0-only for the platform (also under a commercial licence), MIT for the widget and the contract, Contributor License Agreement | Merged |
-| 8 | Evaluation packs: format, level-0 smoke pack, review and approval tool | In review |
-| 9 | Contract v0 (ADR 0003) | Planned |
+| 8 | Evaluation packs: format, level-0 smoke pack, review and approval tool | Merged |
+| 9 | Contract v0 (ADR 0003): `packages/contract/openapi.json` generated from the code, every endpoint answering 501, contract tests | In review |
 | 10 | Assistant settings file (ADR 0004) | Planned |
 | 11 | Visual builders evaluated (ADR 0005) | Planned |
 | 12 | Minimal answer-quality runner and a level-1 public sample (needed for M0b) | Planned |

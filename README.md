@@ -36,7 +36,7 @@ This section is the entry point for every kind of test; each links to its detail
 | Static checks | Style, likely bugs, security rules, docstrings (ruff); types (mypy) | Your computer, CI | Before each push; every PR | [CI process](docs/ci-process.md#31-lint-format-types-tests-python) |
 | File checks | Secrets, keys, forbidden files, file hygiene (git hooks) | Your computer, CI | Each commit; every PR | [pre-commit](docs/pre-commit.md) |
 | Unit tests | Each part alone, with a **fake model** (no real model, no network) | Your computer, CI | Before each push; every PR | Per part: [benchmark tool and evaluation packs](evals/README.md#where-and-when-each-part-runs); API *(M1)* |
-| Contract tests *(planned, M0a/M1)* | The API matches its published contract (OpenAPI) | Your computer, CI | Every PR | `apps/api` *(M1)* |
+| Contract tests | The API matches its published contract (`packages/contract/openapi.json`), the file is valid OpenAPI, and the request rules at the edge (limits, formats, error format, request ids) hold | Your computer, CI | Every PR | `apps/api/tests/test_contract_*.py`; layers added per milestone: [ADR 0003, section 10](docs/adr/0003-api-contract-v0.md#10-how-the-contract-is-verified) |
 | Integration tests *(planned, M1)* | The API with its database and vector store, fake model | Your computer (Docker), CI | Every PR | `apps/api` *(M1)* |
 | Frontend tests *(planned, M3/M4)* | Chat widget and admin UI | Your computer, CI | Every PR | `packages/widget`, `apps/admin` |
 | Security scans | Secrets in the history, vulnerable dependencies, risky code and configuration | CI, and locally on demand | Every PR, every merge, weekly | [CI process](docs/ci-process.md) |
@@ -85,13 +85,38 @@ It installs the locked versions, then runs lint, format check, strict types, the
 | Coverage as a web page | `uv run pytest --cov --cov-report=html`, then open `htmlcov/index.html` (ignored by git) |
 | One check on one file | `uv run ruff check <file>`, `uv run mypy <file>` |
 
+## Updating Python packages
+
+**How versions work.** Each `pyproject.toml` sets a **minimum** for a package (for example `fastapi>=0.168.4`). The lock file `uv.lock` records the **exact** version of every package, sub-dependencies included, with a fingerprint (hash) of each file. When the lock file is written, uv picks the **highest** version allowed. After that nothing changes by itself: `uv sync --locked` and CI install exactly what `uv.lock` says.
+
+**Who proposes updates.** Dependabot opens a PR one week after a release ([security, section 6](docs/security.md#6-pinned-versions-and-how-they-are-updated)); CI runs every check on it. Review it like any other PR: look at the diff of `uv.lock` and at the package's changelog.
+
+**By hand:**
+
+| To | Command |
+| --- | --- |
+| See which packages have newer versions | `uv tree --outdated --depth 1` (every level: leave out `--depth 1`) |
+| Upgrade one package, within its minimum | `uv lock --upgrade-package <name>`, then `uv sync --locked` |
+| Upgrade everything | `uv lock --upgrade`, then `uv sync --locked` |
+| Raise a minimum (for example to require a security fix) | `uv add --package assistant-api '<name>>=<version>'` for an API library, `uv add --dev '<name>>=<version>'` for a developer tool |
+
+Then, for every upgrade:
+
+1. Keep it in **its own branch and PR**, one package (or one related group) at a time.
+2. Run `scripts/check.sh`. If FastAPI changed how it writes the contract, the drift test fails: regenerate with `uv run python -m assistant_api.contract export` and review the diff of `packages/contract/openapi.json`.
+3. Check `git diff uv.lock`: only the packages you meant, plus their sub-dependencies.
+4. Run the dependency audit ([how](docs/ci-process.md#34-dependency-audit-dependencies)).
+5. Commit `uv.lock` (and `pyproject.toml` if a minimum changed).
+
+A new package is a different step: it is checked first ([security, section 7](docs/security.md#7-adding-a-dependency)). **uv itself** is pinned in three places that move together, in their own PR: `required-version` in the root `pyproject.toml`, the `uv_build` range in each member's `pyproject.toml`, and the uv version and checksum in the CI workflow (see the comments there).
+
 ## Documentation
 
 - [Vision](docs/vision.md): what the platform is for, and what it is not
 - [Architecture](docs/architecture.md): the parts, the request flow and the trust boundaries
 - [Roadmap](docs/roadmap.md): milestones and their status
 - [Decisions (ADRs)](docs/adr/): why things are the way they are, starting with [ADR 0001](docs/adr/0001-foundational-decisions.md)
-- [Contract outline](docs/contract.md): the API clients use
+- [Contract](docs/contract.md): the API clients use, with diagrams of a conversation in each run mode; the source of truth is [`packages/contract/openapi.json`](packages/contract/openapi.json) ([ADR 0003](docs/adr/0003-api-contract-v0.md))
 - [Concepts](docs/concepts.md): glossary of the terms used
 - [Security](docs/security.md): every security measure, CI check and review, in one place
 - [CI process](docs/ci-process.md): what CI runs, how to run each check locally, and how to fix a failure

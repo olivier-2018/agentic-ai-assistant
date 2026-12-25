@@ -45,6 +45,8 @@ flowchart LR
 
 The admin UI is on a separate private hostname in both modes. The API serves admin routes only on its admin listener, which only the private hostname routes to; the public route forwards only `/v1/*`, `/health` and `/version`.
 
+Step by step, with the headers each hop adds or checks and the stream events: [how a conversation travels](contract.md#how-a-conversation-travels), in each mode.
+
 ## Components
 
 | Component | Folder | Role | Must not |
@@ -52,7 +54,7 @@ The admin UI is on a separate private hostname in both modes. The API serves adm
 | Assistant API | `apps/api` | Chat API (streamed answers), admin API, session recording, limits, guardrails | Expose the admin API publicly; trust forwarded headers from unknown senders |
 | Admin UI | `apps/admin` | Single-admin screens: assistants, limits, sessions and traces, playground, evaluations | Be reachable without network restriction and login |
 | Chat widget | `packages/widget` | `<assistant-chat>` Web Component plus a thin React wrapper | Render model output as raw HTML; follow non-`https` links; load images from model output; keep anything but the session id in the browser; need `'unsafe-inline'` styles |
-| Contract | `packages/contract` | `openapi.json` and generated TypeScript types | Drift from the API code (tests fail if it does) |
+| Contract | `packages/contract` | `openapi.json`, generated from the API code ([ADR 0003](adr/0003-api-contract-v0.md)); generated TypeScript types from M3 | Drift from the API code (tests fail if it does); describe the admin API or `/metrics` |
 | Evaluations | `evals/` | Benchmark tool, evaluation packs, review and approval tool, runners ([ADR 0002](adr/0002-evaluation-strategy.md)) | Contain non-public facts (private packs live elsewhere); let unapproved data reach a model |
 | Deployment | `deploy/` | Dockerfiles, compose files for development, VPS-like limits and debugging | Contain secrets or real server details |
 | PostgreSQL | (container) | Sessions, messages, traces, settings, audit log | Publish a port on the production host; be reachable from other services; let the chat request path delete records |
