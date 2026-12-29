@@ -43,6 +43,9 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
+    # Type checker only: type descriptions for PyYAML from Python's typeshed
+    # project (no code that runs), so mypy can check the settings loader.
+    "types-pyyaml>=6.0.12.20261229",
 ]
 
 [tool.uv]

@@ -24,6 +24,9 @@ dependencies = [
     # from the pydantic models (ADR 0003). The plain package, not
     # "fastapi[standard]": no server program or other extras until M1 needs them.
     "fastapi>=0.168.4",
+    # PyYAML reads the assistant settings files (ADR 0004), only through its
+    # safe loader, with aliases and repeated keys refused by our own code.
+    "pyyaml>=6.0.5",
 ]
 
 [build-system]
