@@ -65,4 +65,8 @@ repos:
         name: refuse local-only files (CLAUDE.md, docs/planning/, tool settings, private assistants)
         language: fail
         entry: "These files are local-only and must not be committed:"
-        files: '(^|/)(CLAUDE(\.local)?\.md$|\.claude/|\.refact/)|^docs/planning/|^assistants/private/'
+        # The private settings folder is matched case-insensitively (for
+        # case-insensitive file systems). pre-commit passes files only, so a
+        # whole nested repository staged as one entry (a "gitlink") is not seen
+        # here; git warns when one is added, and a CI check is a follow-up.
+        files: '(^|/)(CLAUDE(\.local)?\.md$|\.claude/|\.refact/)|^docs/planning/|(?i:^assistants/private(/|$))'
