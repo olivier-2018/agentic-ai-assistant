@@ -36,6 +36,10 @@ dev = [
     # packages/contract/openapi.json against the OpenAPI specification.
     # Neither is shipped with the server.
     "httpx2>=2.18.2",
+    # Tests only (ADR 0004, section 10): checks that
+    # packages/contract/assistant.schema.json is a valid JSON Schema and that
+    # the example settings file passes it.
+    "jsonschema>=4.26.0",
     "mypy>=2.5.0",
     "openapi-spec-validator>=0.9.0",
     "pip-audit>=2.10.1",
@@ -43,6 +47,9 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
+    # Type checker only: type descriptions for PyYAML from Python's typeshed
+    # project (no code that runs), so mypy can check the settings loader.
+    "types-pyyaml>=6.0.12.20261229",
 ]
 
 [tool.uv]
@@ -110,14 +117,17 @@ files = [
     "evals/bench/src", "evals/bench/tests",
     "evals/packs/src", "evals/packs/tests",
 ]
-mypy_path = ["apps/api/src", "evals/bench/src", "evals/bench/tests", "evals/packs/src"]
+mypy_path = [
+    "apps/api/src", "apps/api/tests", "evals/bench/src", "evals/bench/tests", "evals/packs/src",
+]
 warn_unreachable = true
 
 # --- pytest -----------------------------------------------------------------
 [tool.pytest.ini_options]
 testpaths = ["apps/api/tests", "evals/bench/tests", "evals/packs/tests"]
-# The benchmark tests import their shared fake server from conftest.py.
-pythonpath = ["evals/bench/tests"]
+# The benchmark tests import their shared fake server from conftest.py; the API
+# tests import their shared settings samples from config_samples.py.
+pythonpath = ["evals/bench/tests", "apps/api/tests"]
 # --strict-markers / --strict-config: typos in markers or settings fail
 # instead of being silently ignored. importlib mode avoids test-module name
 # clashes between future test folders.

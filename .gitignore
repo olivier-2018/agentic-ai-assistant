@@ -75,6 +75,11 @@ evals/packs/_incoming/
 # Private packs (level 3) and their approvals.
 evals/packs/private/
 
+# --- Private assistant settings (ADR 0004, section 1) ---
+# The real assistants/<id>.yaml files live in a separate private repository,
+# cloned here. Only assistants/example.yaml is tracked.
+assistants/private/
+
 # --- Logs and local databases ---
 *.log
 *.sqlite

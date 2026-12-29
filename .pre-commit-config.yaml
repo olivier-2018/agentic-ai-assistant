@@ -57,11 +57,16 @@ repos:
         entry: "Environment files may hold secrets; commit .env.example only:"
         files: '(^|/)(\.env($|\.)|\.envrc$|[^/]+\.env$)'
         exclude: '(^|/)\.env\.example$'
-      # Local-only guidance, planning notes and assistant-tool settings are
-      # ignored by git, but `git add -f` would bypass that. They may describe
-      # server details and open weaknesses, which must never be published.
+      # Local-only guidance, planning notes, assistant-tool settings and the
+      # private assistant settings are ignored by git, but `git add -f` would
+      # bypass that. They may describe server details, open weaknesses or
+      # private assistant instructions, which must never be published.
       - id: forbid-local-only-files
-        name: refuse local-only files (CLAUDE.md, docs/planning/, tool settings)
+        name: refuse local-only files (CLAUDE.md, docs/planning/, tool settings, private assistants)
         language: fail
         entry: "These files are local-only and must not be committed:"
-        files: '(^|/)(CLAUDE(\.local)?\.md$|\.claude/|\.refact/)|^docs/planning/'
+        # The private settings folder is matched case-insensitively (for
+        # case-insensitive file systems). pre-commit passes files only, so a
+        # whole nested repository staged as one entry (a "gitlink") is not seen
+        # here; git warns when one is added, and a CI check is a follow-up.
+        files: '(^|/)(CLAUDE(\.local)?\.md$|\.claude/|\.refact/)|^docs/planning/|(?i:^assistants/private(/|$))'

@@ -8,7 +8,7 @@ Why each rule is the way it is: [ADR 0003](adr/0003-api-contract-v0.md). Earlier
 
 ## Versioning
 
-- The contract's version is `info.version` in `openapi.json`: **0.1.0** now. Each change before milestone M3 raises the middle number. When the portfolio adopts the contract (M3), it becomes **1.0.0**.
+- The contract's version is `info.version` in `openapi.json`: **0.2.0** now (0.2.0 added `suggestions` to `getInfo`, ADR 0004). Each change before milestone M3 raises the middle number. When the portfolio adopts the contract (M3), it becomes **1.0.0**.
 - Until M3 the contract may still change. After that, paths under `/v1` only get **additions**: new optional fields, new reply fields, new endpoints, new error codes. A breaking change needs `/v2` and an ADR.
 - **Clients must be tolerant:** ignore reply fields and stream events they do not know, and handle an unknown error `code` by its HTTP status. That is what makes additions safe.
 - Change order across repositories: assistant first (backward-compatible), deploy, client adopts, old path removed.
@@ -20,7 +20,7 @@ Why each rule is the way it is: [ADR 0003](adr/0003-api-contract-v0.md). Earlier
 | `POST /v1/assistants/{assistant_id}/chat` | `chat` | Send one message and receive the answer as a stream | `200`, `text/event-stream` |
 | `GET /v1/assistants/{assistant_id}/session` | `getSession` | Get the conversation so far | `200`, JSON |
 | `POST /v1/assistants/{assistant_id}/session/end` | `endSession` | End the session and free its place; the record is kept | `204` |
-| `GET /v1/assistants/{assistant_id}/info` | `getInfo` | Name, welcome message, recording notice and its version, retention, message limit | `200`, JSON |
+| `GET /v1/assistants/{assistant_id}/info` | `getInfo` | Name, welcome message, recording notice and its version, retention, message limit, up to four suggestions | `200`, JSON |
 | `GET /health` | `getHealth` | `{"status": "ok"}` (200) or `{"status": "unavailable"}` (503) | `200` |
 | `GET /version` | `getVersion` | The contract version; more only for identified callers | `200`, JSON |
 
@@ -115,6 +115,7 @@ JSON. **Unknown fields are refused** (422).
 
 - **Characters** are Unicode code points. A browser's `string.length` counts most emoji twice, so a client that checks with it is stricter than the server, never looser.
 - **2,000 is the ceiling,** fixed in code; no setting changes it. Each assistant may set a lower limit, reported as `max_message_chars` by `getInfo`. A message over the limit gets 422 `message_too_long`.
+- **Suggestions** (`getInfo`): up to four starters, each a `label` (button text, at most 60 characters) and a `text` (at most 300 characters). Clicking one only fills the message box; the visitor edits and sends it, so nothing is sent automatically. Show suggestions, like `display_name`, `welcome_message` and the notice text, as plain text, never as HTML or Markdown.
 - **Invisible formatting characters** (such as zero-width spaces) are kept here; the input guard decides about them in M1.
 - A request body over **32 KiB** is refused with 413 (enforced from M1).
 
