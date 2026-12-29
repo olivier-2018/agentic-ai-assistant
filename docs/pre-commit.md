@@ -66,7 +66,7 @@ When a hook fails, the commit does not happen. Read the message, fix the cause, 
 | check yaml / json / toml | Each file of these types can be parsed | Fix the syntax error shown |
 | fix end of files, trim trailing whitespace, mixed line ending | Files end with one newline, no spaces at line ends, Unix line endings | Fixed automatically; stage the files again |
 | refuse environment files | No `.env`, `.env.something`, `name.env` or `.envrc` file is committed. Only `.env.example`, which holds safe defaults and empty secrets, is allowed | Unstage the file: `git restore --staged <file>`. Settings with real values stay local |
-| refuse local-only files | Files meant to stay on the author's machine (local assistant guidance, planning notes, AI-tool settings) are not committed, even if forced past `.gitignore` | Unstage them: `git restore --staged <file>` |
+| refuse local-only files | Files meant to stay on the author's machine (local assistant guidance, planning notes, AI-tool settings, private assistant settings in `assistants/private/`) are not committed, even if forced past `.gitignore` | Unstage them: `git restore --staged <file>` |
 
 ### If the secret scanner is wrong
 

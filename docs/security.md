@@ -32,7 +32,7 @@ Every security measure of this repository in one place: what it protects against
 
 ## 2. Before a commit
 
-- **[`.gitignore`](../.gitignore)** keeps secret files (environment files, keys, certificates, registry tokens), personal-data exports (database dumps, backups, `local-data/`) and local-only notes out of git.
+- **[`.gitignore`](../.gitignore)** keeps secret files (environment files, keys, certificates, registry tokens), personal-data exports (database dumps, backups, `local-data/`), local-only notes and the private assistant settings (`assistants/private/`, a separate private repository; [ADR 0004](adr/0004-assistant-settings-file.md)) out of git.
 - **Git hooks** ([`.pre-commit-config.yaml`](../.pre-commit-config.yaml)) run before each commit:
   - a secret scan of the staged changes (gitleaks);
   - private-key detection;
