@@ -34,7 +34,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, RootModel, St
 
 #: Version of the contract itself (ADR 0003, section 2): the middle number rises
 #: with every contract change before milestone M3, then it becomes 1.0.0.
-CONTRACT_VERSION = "0.1.0"
+CONTRACT_VERSION = "0.2.0"
 
 #: Ceiling for one visitor message, in Unicode code points, checked before
 #: control characters are removed. About 380 English words: enough for any
@@ -67,6 +67,11 @@ HTTPS_URL_PATTERN = r"^https://[^\s\x00-\x1f\x7f\x22\x27<>\\^`{|}]+$"
 MAX_URL_CHARS = 2048
 MAX_SOURCE_TITLE_CHARS = 200
 MAX_SOURCES = 10
+
+#: Clickable starters shown below the welcome message (ADR 0004, section 3).
+MAX_SUGGESTIONS = 4
+MAX_SUGGESTION_LABEL_CHARS = 60
+MAX_SUGGESTION_TEXT_CHARS = 300
 
 #: Languages a visitor may ask in. Adding one later is an addition to the
 #: contract, not a break.
@@ -196,6 +201,17 @@ class Notice(BaseModel):
     text: str = Field(description="The notice text.")
 
 
+class Suggestion(BaseModel):
+    """A clickable starter. Clicking it fills the message box; it is never sent automatically."""
+
+    label: Annotated[str, StringConstraints(max_length=MAX_SUGGESTION_LABEL_CHARS)] = Field(
+        description="The button's text."
+    )
+    text: Annotated[str, StringConstraints(max_length=MAX_SUGGESTION_TEXT_CHARS)] = Field(
+        description="Placed in the message box for the visitor to edit and send."
+    )
+
+
 class AssistantInfo(BaseModel):
     """Public metadata of one assistant."""
 
@@ -209,6 +225,10 @@ class AssistantInfo(BaseModel):
         ge=1,
         le=MAX_MESSAGE_CHARS,
         description="This assistant's message limit, so a client can check before sending.",
+    )
+    suggestions: list[Suggestion] = Field(
+        max_length=MAX_SUGGESTIONS,
+        description="Up to four starters to show below the welcome message; may be empty.",
     )
 
 

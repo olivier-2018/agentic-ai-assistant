@@ -8,7 +8,7 @@
       "name": "MIT",
       "identifier": "MIT"
     },
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "paths": {
     "/v1/assistants/{assistant_id}/chat": {
@@ -934,6 +934,15 @@
             "minimum": 1.0,
             "title": "Max Message Chars",
             "description": "This assistant's message limit, so a client can check before sending."
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Suggestions",
+            "description": "Up to four starters to show below the welcome message; may be empty."
           }
         },
         "type": "object",
@@ -944,7 +953,8 @@
           "locale",
           "notice",
           "retention_days",
-          "max_message_chars"
+          "max_message_chars",
+          "suggestions"
         ],
         "title": "AssistantInfo",
         "description": "Public metadata of one assistant."
@@ -1302,6 +1312,29 @@
         ],
         "title": "SourcesEventData",
         "description": "Data of the `sources` event."
+      },
+      "Suggestion": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Label",
+            "description": "The button's text."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Text",
+            "description": "Placed in the message box for the visitor to edit and send."
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "text"
+        ],
+        "title": "Suggestion",
+        "description": "A clickable starter. Clicking it fills the message box; it is never sent automatically."
       },
       "TokenEvent": {
         "properties": {

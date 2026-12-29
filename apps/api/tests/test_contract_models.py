@@ -168,9 +168,33 @@ def test_an_assistant_limit_cannot_exceed_the_ceiling() -> None:
         "locale": "en",
         "notice": {"version": "1", "text": "Conversations are recorded."},
         "retention_days": 30,
+        "suggestions": [],
     }
     assert (
         AssistantInfo.model_validate({**info, "max_message_chars": 1000}).max_message_chars == 1000
     )
     with pytest.raises(ValidationError):
         AssistantInfo.model_validate({**info, "max_message_chars": 2001})
+
+
+def test_info_publishes_up_to_four_bounded_suggestions() -> None:
+    info = {
+        "assistant_id": "portfolio",
+        "display_name": "Portfolio assistant",
+        "welcome_message": "Hello",
+        "locale": "en",
+        "notice": {"version": "1", "text": "Conversations are recorded."},
+        "retention_days": 30,
+        "max_message_chars": 1000,
+    }
+    four = [{"label": "Hours", "text": "When are you open?"}] * 4
+    assert len(AssistantInfo.model_validate({**info, "suggestions": four}).suggestions) == 4
+    for refused in (
+        four + four[:1],
+        [{"label": "x" * 61, "text": "t"}],
+        [{"label": "l", "text": "x" * 301}],
+    ):
+        with pytest.raises(ValidationError):
+            AssistantInfo.model_validate({**info, "suggestions": refused})
+    with pytest.raises(ValidationError):
+        AssistantInfo.model_validate(info)  # suggestions is required, even if empty
