@@ -201,6 +201,21 @@ Every entry is tested, and a test makes sure it stays that way (agreed with the 
 - **Placeholders:** one allowed name, plain replacement, no format strings.
 - **Not covered here:** what the instructions say. The owner reviews `prompt.system`, the notice and the refusal texts by hand; guardrails are measured with the evaluations (ADR 0002) and in the admin UI (M5).
 
+### 12. Notes from implementation (added before this ADR was merged)
+
+- **Invisible characters in texts are refused:** control characters other than tab and line feed; direction marks, embeddings, overrides and isolates ("Trojan Source"); zero-width and invisible formatting characters; line and paragraph separators; variation selectors and Unicode tag characters, which models read but screens do not show and which can carry hidden instructions ("ASCII smuggling"). Otherwise a text given to the model or shown to visitors could differ from what a reviewer sees. Accents and emoji are allowed; emoji are written without variation selectors or joiners.
+- **The reader opens only ordinary files:** no symbolic links, no hard links (a second name for the same file), no folders, pipes or devices, checked on the open file itself, like the evaluation packs. A named pipe is opened without waiting, so it is refused at once.
+- **Values YAML cannot build are clean problems:** a tag such as `!!int` on a non-number, an impossible date, an integer of thousands of digits, or nesting deep enough to exhaust Python's recursion limit gives one fixed sentence, never a crash or a Python error quoting the value. Names that are sets, dates or binary data are refused.
+- **Names from the file are shown only if they look like ordinary entry names** (short, letters, digits and underscores, not secret-looking); otherwise they are described, never repeated. Tags and quoted parts of YAML's own messages are never repeated either.
+- **A suggestion may not be longer than the assistant's message limit** (`guardrails.max_message_chars`), since it could never be sent.
+- **The git hook matches `assistants/private/` case-insensitively.** It cannot see a whole nested repository staged as one entry (a "gitlink"); git warns when one is added, and a CI check refusing any gitlink is a follow-up for the M0a security verification.
+- **The private repository's CI** checks out this public repository at a reviewed tag or commit, never a moving branch, and its validation job holds no secrets.
+- **Errors never contain input,** not even pydantic's own error text (`hide_input_in_errors`), so logging a raw error cannot repeat a pasted secret.
+- **`schema_version` is a strict integer bounded to exactly 1:** a fixed allowed value compares by equality, so it would have accepted `1.0`. Found by the entry tests.
+- **The "random-looking string" check is measured, not guessed:** it catches about 99% of 32-byte keys and 96% of 24-byte keys (standard and URL-safe base64), and none of the ordinary look-alikes in the tests (hyphenated titles, CamelCase names, dates, version numbers). A test pins a catch rate of at least 98% on 1,000 fixed keys. It is a safety net; the secret scanner stays the main protection, and the private repository's CI should run it too.
+- **One shared writer** (`assistant_api/publish.py`) writes both generated files (`openapi.json`, `assistant.schema.json`) with the same protections.
+- **`jsonschema`** (MIT, already locked through `openapi-spec-validator`) is declared as a developer dependency for the schema-validity test.
+
 ## Alternatives considered
 
 | Option | Why it was not chosen |

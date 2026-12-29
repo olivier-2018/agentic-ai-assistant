@@ -67,6 +67,9 @@ A glossary of the terms used in this repository, each with what it is and why it
 | Service key (bearer key) | A shared secret one program sends to prove its identity to another | Required from the portfolio backend in `portfolio` mode |
 | Bearer secret | Anything that grants access to whoever holds it | The session id is one, so it never appears in a URL |
 | Control character | An invisible character that steers a terminal or printer (for example NUL, escape, backspace) rather than showing a letter | Removed from visitor messages, except tabs and line breaks ([ADR 0003](adr/0003-api-contract-v0.md), section 4) |
+| YAML, anchors and aliases | A text format for settings. Anchors (`&name`) and aliases (`*name`) let one part of a file repeat another | Refused in settings files: a tiny file could expand into a huge one ("billion laughs"), and they make files hard to review ([ADR 0004](adr/0004-assistant-settings-file.md)) |
+| JSON Schema | A standard, machine-readable description of what a valid data file contains | `assistant.schema.json` lets editors check settings files as they are typed |
+| Model profile | One model with all of its own settings (creativity, answer length, context window, time limits) | An assistant keeps several ready; `active_model` chooses one, so switching model is one line ([ADR 0004](adr/0004-assistant-settings-file.md)) |
 | Drift (contract drift) | The code and the published contract no longer matching | A test regenerates the contract and fails on any difference |
 | Web Component, Shadow DOM | A browser-native custom element; Shadow DOM isolates its styles | `<assistant-chat>` works in React, plain HTML or any other site |
 | CORS, CSP | Browser rules for cross-site requests and for allowed page content | The BFF design avoids cross-site calls; the widget must work under a strict CSP |

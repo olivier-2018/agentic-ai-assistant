@@ -6,7 +6,7 @@ The machine-readable description of the assistant's API, shared with every clien
 | --- | --- | --- |
 | [`openapi.json`](openapi.json) | The API in OpenAPI 3.1, generated from the server code; the **source of truth** for clients | Contract version 0 (milestone M0, ADR 0003) |
 | Generated TypeScript types | Types for the widget, the admin UI and the portfolio | From milestone M3 (below) |
-| `assistant.schema.json` | The JSON Schema of an assistant's settings file | Milestone M0 PR 10 (ADR 0004) |
+| [`assistant.schema.json`](assistant.schema.json) | The JSON Schema of an assistant's settings file (`<id>.yaml`), generated from the server code: entry names, types and bounds, never any assistant's values | Version 1 of the format (milestone M0, ADR 0004) |
 
 Plain-language guide, with diagrams of a conversation in each run mode: [docs/contract.md](../../docs/contract.md). Reasons: [ADR 0003](../../docs/adr/0003-api-contract-v0.md).
 
@@ -14,7 +14,8 @@ Plain-language guide, with diagrams of a conversation in each run mode: [docs/co
 
 ## Rules
 
-- Files here are **generated**, never edited by hand. Regenerate `openapi.json` from the repository root with `uv run python -m assistant_api.contract export`, in the same PR that changes the API.
+- Files here are **generated**, never edited by hand. From the repository root, regenerate `openapi.json` with `uv run python -m assistant_api.contract export` and `assistant.schema.json` with `uv run python -m assistant_api.config schema`, in the same PR that changes the API or the settings format.
+- An editor can check a settings file against `assistant.schema.json` as you type, for example with a first line `# yaml-language-server: $schema=<path to assistant.schema.json>`. The server always validates with its own code, which also checks rules a schema cannot express (listed in the schema's description).
 - Contract tests fail when the code and these files differ.
 - Version 0 may still change until the portfolio adopts it (M3). After that, `/v1` gets additions only; a breaking change needs `/v2` and an ADR.
 

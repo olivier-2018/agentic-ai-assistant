@@ -45,6 +45,8 @@ This table is updated in the same PR that adds or changes a command.
 | Audit dependencies for known vulnerabilities | See [docs/ci-process.md](docs/ci-process.md#34-dependency-audit-dependencies) |
 | Run any CI check locally | See [docs/ci-process.md](docs/ci-process.md#3-run-the-checks-locally) |
 | Regenerate the API contract after changing it (commit the file in the same PR) | `uv run python -m assistant_api.contract export`; see [docs/contract.md](docs/contract.md#changing-the-contract) |
+| Check assistant settings files (the public example, or files in `assistants/private/`) | `uv run python -m assistant_api.config validate <file> [<file> ...]`; see [ADR 0004](docs/adr/0004-assistant-settings-file.md) |
+| Regenerate the settings schema after changing the format (commit the file in the same PR) | `uv run python -m assistant_api.config schema` |
 | Upgrade Python packages | See [README, "Updating Python packages"](README.md#updating-python-packages) |
 | Review and approve an evaluation pack | `uv run --env-file .env python -m eval_packs <validate\|show\|approve\|check> <pack folder>`; see [evals/packs/README.md](evals/packs/README.md#reviewing-a-pack) |
 | Benchmark a model (settings in `.env`) | `uv run --env-file .env python -m llm_bench`; see [docs/runbooks/benchmark.md](docs/runbooks/benchmark.md) |
