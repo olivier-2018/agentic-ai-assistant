@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Guardrails": {
+      "additionalProperties": false,
+      "description": "Limits and fixed answers.",
+      "properties": {
+        "max_message_chars": {
+          "description": "This assistant's message limit.",
+          "maximum": 2000,
+          "minimum": 1,
+          "title": "Max Message Chars",
+          "type": "integer"
+        },
+        "refusal_text": {
+          "description": "Said when a message is out of scope.",
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Refusal Text",
+          "type": "string"
+        },
+        "dont_know_text": {
+          "description": "Said when there is no grounded answer.",
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Dont Know Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "max_message_chars",
+        "refusal_text",
+        "dont_know_text"
+      ],
+      "title": "Guardrails",
+      "type": "object"
+    },
+    "History": {
+      "additionalProperties": false,
+      "description": "How much of the conversation goes into the prompt.",
+      "properties": {
+        "turns": {
+          "description": "Past exchanges included.",
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Turns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "turns"
+      ],
+      "title": "History",
+      "type": "object"
+    },
+    "ModelProfile": {
+      "additionalProperties": false,
+      "description": "One model with all of its own settings.",
+      "properties": {
+        "profile": {
+          "description": "The profile's name, used by active_model.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
+          "title": "Profile",
+          "type": "string"
+        },
+        "name": {
+          "description": "The model as the model server names it.",
+          "pattern": "^[A-Za-z0-9._:/-]{1,100}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "temperature": {
+          "description": "Creativity.",
+          "maximum": 1.5,
+          "minimum": 0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "top_p": {
+          "description": "Another creativity control.",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Top P",
+          "type": "number"
+        },
+        "max_output_tokens": {
+          "description": "Longest answer; below context_tokens.",
+          "maximum": 2048,
+          "minimum": 1,
+          "title": "Max Output Tokens",
+          "type": "integer"
+        },
+        "context_tokens": {
+          "description": "The model's context window.",
+          "maximum": 32768,
+          "minimum": 512,
+          "title": "Context Tokens",
+          "type": "integer"
+        },
+        "first_token_timeout_s": {
+          "description": "Seconds to wait for the first word.",
+          "maximum": 120,
+          "minimum": 1,
+          "title": "First Token Timeout S",
+          "type": "integer"
+        },
+        "stall_timeout_s": {
+          "description": "Seconds without a new word before stopping.",
+          "maximum": 120,
+          "minimum": 1,
+          "title": "Stall Timeout S",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile",
+        "name",
+        "temperature",
+        "top_p",
+        "max_output_tokens",
+        "context_tokens",
+        "first_token_timeout_s",
+        "stall_timeout_s"
+      ],
+      "title": "ModelProfile",
+      "type": "object"
+    },
+    "Notice": {
+      "additionalProperties": false,
+      "description": "The recording notice shown to visitors.",
+      "properties": {
+        "version": {
+          "description": "Sent by the visitor as notice_ack_version.",
+          "pattern": "^[A-Za-z0-9._-]{1,32}$",
+          "title": "Version",
+          "type": "string"
+        },
+        "text": {
+          "description": "The notice. Must contain {retention_days}, replaced by the server.",
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "text"
+      ],
+      "title": "Notice",
+      "type": "object"
+    },
+    "Prompt": {
+      "additionalProperties": false,
+      "description": "The assistant's instructions.",
+      "properties": {
+        "version": {
+          "description": "The instructions' revision, recorded per session.",
+          "pattern": "^[A-Za-z0-9._-]{1,32}$",
+          "title": "Version",
+          "type": "string"
+        },
+        "system": {
+          "description": "The instructions sent with every request.",
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "System",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "system"
+      ],
+      "title": "Prompt",
+      "type": "object"
+    },
+    "Suggestion": {
+      "additionalProperties": false,
+      "description": "A clickable starter; it fills the message box and is never sent automatically.",
+      "properties": {
+        "label": {
+          "description": "The button's text.",
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "text": {
+          "description": "Placed in the message box when clicked.",
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "text"
+      ],
+      "title": "Suggestion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One assistant's settings file, <id>.yaml (ADR 0004). Generated from the server code; do not edit. The server also checks rules this schema cannot express: active_model names one of models, profile names are unique, max_output_tokens is below context_tokens, notice.text contains {retention_days} and no text has another placeholder, invisible control characters or secret-looking content, and id equals the file name.",
+  "properties": {
+    "schema_version": {
+      "description": "The version of this file format.",
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "id": {
+      "description": "The assistant; must equal the file name.",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "version": {
+      "description": "This file's revision.",
+      "pattern": "^[A-Za-z0-9._-]{1,32}$",
+      "title": "Version",
+      "type": "string"
+    },
+    "display_name": {
+      "description": "Shown to visitors.",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Display Name",
+      "type": "string"
+    },
+    "welcome_message": {
+      "description": "Shown before the first message.",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Welcome Message",
+      "type": "string"
+    },
+    "locale": {
+      "const": "en",
+      "description": "The assistant's language.",
+      "title": "Locale",
+      "type": "string"
+    },
+    "notice": {
+      "$ref": "#/$defs/Notice"
+    },
+    "graph": {
+      "const": "chat",
+      "description": "The processing steps.",
+      "title": "Graph",
+      "type": "string"
+    },
+    "active_model": {
+      "description": "The profile in use, one of models.",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
+      "title": "Active Model",
+      "type": "string"
+    },
+    "models": {
+      "items": {
+        "$ref": "#/$defs/ModelProfile"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Models",
+      "type": "array"
+    },
+    "prompt": {
+      "$ref": "#/$defs/Prompt"
+    },
+    "history": {
+      "$ref": "#/$defs/History"
+    },
+    "guardrails": {
+      "$ref": "#/$defs/Guardrails"
+    },
+    "suggestions": {
+      "items": {
+        "$ref": "#/$defs/Suggestion"
+      },
+      "maxItems": 4,
+      "title": "Suggestions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "display_name",
+    "welcome_message",
+    "locale",
+    "notice",
+    "graph",
+    "active_model",
+    "models",
+    "prompt",
+    "history",
+    "guardrails",
+    "suggestions"
+  ],
+  "title": "AssistantSettings",
+  "type": "object"
+}
